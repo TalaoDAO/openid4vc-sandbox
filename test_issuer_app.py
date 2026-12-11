@@ -23,6 +23,7 @@ What it does:
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import json
 import re
@@ -1059,6 +1060,40 @@ ISSUERS += tuple({
      "attestation_reussite_diplome_mdoc",
      "Receive a fictitious degree completion attestation (mdoc). Hub demo representation; not a provider-defined mdoc Rulebook."),
 ))
+
+# Append the JPEG 2000 variant of HAIP #14; preserve every existing test number.
+_eileen_scenario = copy.deepcopy(next(
+    scenario for scenario in ISSUERS
+    if scenario.get("selection_id") == "haip-pid-issuer-mdoc-single:offer"
+))
+_eileen_scenario.update(
+    name="EU PID mdoc — Eileen Collins · JPEG 2000 · Single credential",
+    selection_id="haip-pid-issuer-mdoc-single:eileen-collins-jp2",
+    description=(
+        "Variant of HAIP #14 · Pre-Authorized Code · Transaction code 123456 · "
+        "Eileen Collins portrait in JPEG 2000 (JP2). Public NASA biography; "
+        "fictitious test credential, not an official PID or NASA document."
+    ),
+)
+_eileen_scenario["credentials"][0]["claims"] = {
+    "portrait": base64.b64encode(
+        (Path(__file__).resolve().parent / "sandbox_data/portraits/eileen-collins.jp2").read_bytes()
+    ).decode("ascii"),
+    "family_name": "Collins",
+    "given_name": "Eileen Marie",
+    "birthdate": "1956-11-19",
+    "place_of_birth": {"country": "US", "region": "New York", "locality": "Elmira"},
+    "nationalities": ["US"],
+    "sex": 2,
+    "date_of_issuance": "2026-12-11",
+    "date_of_expiry": "2035-01-01",
+    "issuing_authority": "Web3 Digital Wallet Sandbox (TEST)",
+    "issuing_country": "FR",
+    "issuing_jurisdiction": "FR",
+    "document_number": "PID-TEST-EILEEN-JP2-0001",
+}
+ISSUERS += (_eileen_scenario,)
+del _eileen_scenario
 
 ISSUER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),

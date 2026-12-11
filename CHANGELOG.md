@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 — 2026-12-11
+
+- Add Issuer HAIP #20: Eileen Collins PID mdoc with a JPEG 2000 portrait,
+  preserving the existing first 19 scenarios and the original HAIP #14.
+- Reuse the existing single-credential Issuer and external Application API.
+  Include the JP2 fixture, provenance notes and two automated scenario tests.
+- This fictitious test scenario creates no Hub resource or signing material.
+  No complete Wallet journey is claimed.
+
 ## 0.1.0 — 2026-12-11
 
 - Extract the existing Issuer, Verifier, OIDC demonstrations and mdoc Reader

@@ -1,6 +1,6 @@
 # OpenID4VC Sandbox
 
-Independent component version: **0.1.0** (11 December 2026).
+Independent component version: **0.1.1** (11 December 2026).
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
