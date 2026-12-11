@@ -1,0 +1,16 @@
+{
+  "description": "Fictitious non-qualified employee EAA for the DIIP v5 SD-JWT sandbox subset.",
+  "claims": {
+    "given_name": "Jane",
+    "family_name": "Doe",
+    "employee_id": "EMP-TEST-0001",
+    "email": "jane.doe@example.com",
+    "job_title": "Software Engineer",
+    "department": "Engineering",
+    "employer_name": "Example Sandbox Company",
+    "employer_id": "COMPANY-TEST-0001",
+    "employment_start_date": "2025-01-01",
+    "employment_end_date": "2030-12-31",
+    "issuing_authority": "Example Sandbox HR Department"
+  }
+}

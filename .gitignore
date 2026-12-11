@@ -1,0 +1,21 @@
+sandbox-secrets.json
+sandbox-secrets.json.*
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.sqlite*
+instance/
+*.log
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local runtime state and distributable placeholder configuration
+.local/
+!sandbox-secrets.json.example

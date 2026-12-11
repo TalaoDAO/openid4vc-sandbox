@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0 — 2026-12-11
+
+- Extract the existing Issuer, Verifier, OIDC demonstrations and mdoc Reader
+  from OpenID4VC Hub into an independently versioned HTTP client.
+- Preserve the existing external Application API contract documented in Hub
+  API.md (1.3.8), protocol endpoints, callbacks and resource ownership.
+- Use a separate Python environment; keep private configuration and SQLite
+  state outside Git. Hub administrative provisioning tools stay in Hub.
+- Accept an explicit HUB_API_BASE_URL for local launch without editing secrets.
+- Initial extraction checks: 219 Python tests and three Reader JavaScript suites
+  passed. The existing local API key was accepted by Hub's public health API.
+- Additional local Wallet acceptance was waived by the operator; a complete
+  Wallet journey is not claimed. AWS migration is pending and must precede
+  removal of the old sandbox runtime from the Hub deployment.

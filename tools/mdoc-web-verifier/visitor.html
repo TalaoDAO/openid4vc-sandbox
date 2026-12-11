@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visitor Log · mDoc BLE</title>
+    <meta name="robots" content="index, follow" />
+    <meta
+      name="description"
+      content="Visitor check-in and check-out using mobile ID (EUDI PID or mDL) over Web Bluetooth. Scan QR codes in the browser—no app install required."
+    />
+    <link rel="canonical" href="visitor.html" />
+
+    <!-- Open Graph / Twitter for rich previews -->
+    <meta property="og:title" content="Visitor Log · mDoc BLE" />
+    <meta
+      property="og:description"
+      content="Visitor check-in and check-out using mobile ID (EUDI PID or mDL) over Web Bluetooth. Scan QR codes in the browser—no app install required."
+    />
+    <meta property="og:type" content="website" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Visitor Log · mDoc BLE" />
+    <meta
+      name="twitter:description"
+      content="Visitor check-in and check-out using mobile ID (EUDI PID or mDL) over Web Bluetooth. Scan QR codes in the browser—no app install required."
+    />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ── Design tokens ─────────────────────────────── */
+      :root {
+        color-scheme: light;
+        --font-display: "Outfit", "DM Sans", system-ui, sans-serif;
+        --font-body: "DM Sans", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
+
+        --c-bg: #f0f2f5;
+        --c-surface: #ffffff;
+        --c-surface-alt: #f7f8fa;
+        --c-border: rgba(15, 23, 42, 0.08);
+        --c-border-strong: rgba(15, 23, 42, 0.14);
+
+        --c-text: #1a1d23;
+        --c-text-secondary: #5e6577;
+        --c-text-tertiary: #8b92a5;
+
+        --c-navy-900: #0b1120;
+        --c-navy-800: #0f172a;
+        --c-navy-700: #1a2640;
+
+        --c-accent: #2563eb;
+        --c-accent-hover: #1d4ed8;
+        --c-accent-subtle: rgba(37, 99, 235, 0.08);
+
+        --c-green: #059669;
+        --c-green-subtle: rgba(5, 150, 105, 0.08);
+
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --radius-pill: 999px;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+        --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
+
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      /* ── Reset & base ──────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--c-bg);
+        color: var(--c-text);
+        font-family: var(--font-body);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Page header ───────────────────────────────── */
+      .page-header {
+        background: var(--c-navy-900);
+        color: #f8fafc;
+        padding: 2rem 1.5rem 2.25rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .page-header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37, 99, 235, 0.12), transparent),
+          radial-gradient(ellipse 60% 50% at 80% 100%, rgba(5, 150, 105, 0.08), transparent);
+        pointer-events: none;
+      }
+      .page-header h1 {
+        position: relative;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .page-header p {
+        position: relative;
+      }
+      .breadcrumb-nav {
+        position: absolute;
+        left: 1.25rem;
+        top: 1.25rem;
+        font-size: 0.8rem;
+        z-index: 2;
+      }
+      .breadcrumb-nav a {
+        color: rgba(248, 250, 252, 0.5);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .breadcrumb-nav a:hover {
+        color: rgba(248, 250, 252, 0.85);
+      }
+      .breadcrumb-nav span {
+        color: rgba(248, 250, 252, 0.35);
+      }
+      .breadcrumb-nav span:last-child {
+        color: rgba(248, 250, 252, 0.7);
+      }
+
+      /* ── Main ──────────────────────────────────────── */
+      main {
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 1rem 1.25rem 2rem;
+      }
+
+      /* ── Cards ─────────────────────────────────────── */
+      .card {
+        background: var(--c-surface);
+        border-radius: var(--radius-xl);
+        padding: 1.75rem;
+        margin-top: 1rem;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--c-border);
+        transition: box-shadow 0.3s var(--ease-out);
+        animation: fadeInUp 0.4s var(--ease-out) backwards;
+      }
+      .card:nth-child(1) { animation-delay: 0.05s; }
+      .card:nth-child(2) { animation-delay: 0.1s; }
+      .card:hover { box-shadow: var(--shadow-lg); }
+
+      .card h2 {
+        font-family: var(--font-display);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--c-text);
+      }
+
+      /* ── Layout ────────────────────────────────────── */
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        align-items: center;
+      }
+
+      /* ── Buttons ───────────────────────────────────── */
+      button {
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: 0.875rem;
+        padding: 0.6rem 1.15rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: var(--c-accent);
+        color: #fff;
+        cursor: pointer;
+        letter-spacing: 0.01em;
+        transition:
+          transform 0.15s var(--ease-spring),
+          box-shadow 0.2s ease,
+          background 0.15s ease;
+      }
+      button.secondary {
+        background: var(--c-navy-800);
+      }
+      button:disabled {
+        background: var(--c-border-strong);
+        color: var(--c-text-tertiary);
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.45);
+        background: var(--c-accent-hover);
+      }
+      button.secondary:hover:not(:disabled) {
+        background: var(--c-navy-700);
+        box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.4);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      /* ── Form controls ─────────────────────────────── */
+      label.inline {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      input, textarea {
+        font-family: var(--font-body);
+      }
+      textarea {
+        width: 100%;
+        min-height: 60px;
+        padding: 0.75rem 0.9rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--c-border-strong);
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        background: var(--c-surface-alt);
+        color: var(--c-text);
+        resize: vertical;
+        box-sizing: border-box;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: var(--c-accent);
+        box-shadow: 0 0 0 3px var(--c-accent-subtle);
+      }
+
+      /* ── Typography helpers ────────────────────────── */
+      .muted {
+        color: var(--c-text-secondary);
+        font-size: 0.9rem;
+      }
+
+      /* ── Status panel ──────────────────────────────── */
+      .status {
+        background: var(--c-surface-alt);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1.1rem;
+        font-size: 0.9rem;
+        border: 1px solid var(--c-border);
+      }
+
+      /* ── Table ─────────────────────────────────────── */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th, td {
+        text-align: left;
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--c-border);
+      }
+      th {
+        background: var(--c-surface-alt);
+        color: var(--c-text-secondary);
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      td {
+        color: var(--c-text);
+      }
+      tbody tr {
+        transition: background 0.15s ease;
+      }
+      tbody tr:hover {
+        background: var(--c-accent-subtle);
+      }
+
+      /* ── Video / camera ────────────────────────────── */
+      .video-frame {
+        position: relative;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--c-navy-900);
+        height: 100px;
+        min-height: 100px;
+        width: 200px;
+        max-width: 60vw;
+        border: 1px solid var(--c-border-strong);
+      }
+      video {
+        width: 200px;
+        max-width: 60vw;
+        height: 100px;
+        object-fit: cover;
+        display: block;
+      }
+      canvas { display: none; }
+
+      /* ── Footer & badge ────────────────────────────── */
+      footer {
+        text-align: center;
+        padding: 2rem 1rem 3rem;
+        color: var(--c-text-tertiary);
+        font-size: 0.85rem;
+      }
+      .stelau-badge {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.45rem 0.85rem;
+        border-radius: var(--radius-pill);
+        background: var(--c-surface);
+        color: var(--c-text);
+        font-family: var(--font-display);
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--c-border-strong);
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s ease;
+        z-index: 50;
+        letter-spacing: 0.02em;
+      }
+      .stelau-badge:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-1px);
+      }
+      .stelau-badge .stelau-badge__prefix {
+        font-weight: 400;
+        color: var(--c-text-tertiary);
+      }
+
+      /* ── Animations ────────────────────────────────── */
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ── Scrollbar ─────────────────────────────────── */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 3px; }
+
+      /* ── Responsive ────────────────────────────────── */
+      @media (max-width: 640px) {
+        .page-header {
+          padding: 1.5rem 1rem 1.75rem;
+        }
+        .page-header h1 {
+          font-size: clamp(1.2rem, 5.5vw, 1.5rem);
+        }
+        main {
+          padding: 0.75rem 0.75rem 2rem;
+        }
+        .card {
+          padding: 1.15rem;
+          border-radius: var(--radius-lg);
+        }
+        button {
+          width: 100%;
+          justify-content: center;
+        }
+        th, td {
+          font-size: 0.82rem;
+          padding: 0.5rem 0.5rem;
+        }
+      }
+    </style>
+  <link rel="stylesheet" href="sandbox-reader.css"></head>
+  <body>
+    <header class="page-header" role="banner">
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+        <a href="index.html">Home</a>
+        <span aria-hidden="true"> / </span>
+        <span>Visitor Log</span>
+      </nav>
+      <h1>Visitor Log</h1>
+      <p class="muted" style="margin: 0.75rem auto 0; max-width: 560px; color: rgba(248,250,252,0.55); font-size: 0.92rem; line-height: 1.55">
+        Check visitors in and out using their digital ID on their phone. Just scan the QR code &mdash; no app install needed.
+      </p>
+      <p class="muted" style="margin: 0.5rem auto 0; max-width: 560px; color: rgba(248,250,252,0.4); font-size: 0.82rem; line-height: 1.5">
+        All entries are stored locally in your browser. No data is sent to any server.
+      </p>
+    </header>
+    <main>
+      <section class="card" id="logSection">
+        <h2 style="margin: 0 0 0.5rem 0; font-size: 1.15rem">Entries</h2>
+        <div
+          class="muted"
+          style="
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <span>Today: <span id="todayLabel">—</span></span>
+          <button
+            id="btnResetVisitor"
+            class="secondary"
+            title="Clear all visitor entries stored in this browser"
+            style="
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              padding: 6px 10px;
+              font-size: 0.8rem;
+            "
+          >
+            ♻️ Reset Entries
+          </button>
+        </div>
+        <div style="overflow: auto; max-height: 50vh">
+          <table id="visitorTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Last name</th>
+                <th>First name</th>
+                <th>Document</th>
+                <th>Time in</th>
+                <th>Time out</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="controls">
+        <!-- Auto mode: no manual check-in/out controls -->
+        <div class="row" style="margin-top: 0.75rem">
+          <button id="btnScan">Scan QR Code</button>
+          <label class="inline muted"
+            >BLE MTU
+            <input
+              id="chunk"
+              type="number"
+              min="20"
+              max="511"
+              value="244"
+              style="
+                width: 80px;
+                padding: 0.4rem 0.55rem;
+                border-radius: var(--radius-sm);
+                border: 1px solid var(--c-border-strong);
+                font-family: var(--font-body);
+                font-size: 0.85rem;
+                background: var(--c-surface-alt);
+                color: var(--c-text);
+              "
+            />
+          </label>
+        </div>
+        <div class="video-frame" style="margin-top: 0.75rem">
+          <video id="video" playsinline muted></video>
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="status" style="margin-top: 0.75rem">
+          <div><strong>Status:</strong> <span id="qrStatus">Idle</span></div>
+        </div>
+        <div style="margin-top: 0.75rem">
+          <label class="muted" for="qrInput">Manual QR payload</label>
+          <textarea
+            id="qrInput"
+            placeholder="Paste the full mdoc: URI here"
+          ></textarea>
+          <div class="row" style="margin-top: 0.5rem">
+            <button id="btnParseQr" class="secondary">
+              Use manual payload
+            </button>
+            <button id="btnClearQr">Clear</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Web3 Digital Wallet · Sandbox</footer>
+
+    <!-- Libs -->
+    <script src="js/jsQR.js"></script>
+    <script src="js/cbor.min.js"></script>
+    <script src="js/noble-curves.min.js"></script>
+    <script src="js/session-crypto.js"></script>
+    <script src="js/ble-transport.js"></script>
+    <script src="js/session-establishment.js"></script>
+    <script src="js/verification.js"></script>
+    <!-- Feature modules used by visitor page -->
+    <script src="js/device-engagement.js"></script>
+    <script src="js/wallet-response.js"></script>
+    <script src="js/request-builder.js"></script>
+
+    <script type="module">
+      // Structured data (JSON-LD) for SEO
+      try {
+        const ld = document.createElement("script");
+        ld.type = "application/ld+json";
+        ld.text = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: "Visitor Log · mDoc BLE",
+          description:
+            "Visitor check-in and check-out using mobile ID (EUDI PID or mDL) over Web Bluetooth. Scan QR codes in the browser—no app install required.",
+          url: location && location.href ? location.href : undefined,
+          breadcrumb: {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item:
+                  location && location.origin
+                    ? location.origin + "index.html"
+                    : "index.html",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Visitor Log",
+                item:
+                  location && location.href ? location.href : "visitor.html",
+              },
+            ],
+          },
+        });
+        document.head.appendChild(ld);
+      } catch {}
+
+      // ==== CBOR bootstrap ====
+      let CBORRef = self.CBOR || self.cbor;
+      if (!CBORRef)
+        throw new Error(
+          "CBOR library unavailable. Ensure js/cbor.min.js is loaded.",
+        );
+      const CBOR = CBORRef;
+      window.CBOR = CBOR;
+
+      // ==== Globals / DOM ====
+      const statusEl = document.getElementById("qrStatus");
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const qrInput = document.getElementById("qrInput");
+      const btnParseQr = document.getElementById("btnParseQr");
+      const btnClearQr = document.getElementById("btnClearQr");
+      const btnScan = document.getElementById("btnScan");
+      const chunkInput = document.getElementById("chunk");
+      const todayLabel = document.getElementById("todayLabel");
+      const btnResetVisitor = document.getElementById("btnResetVisitor");
+
+      function todayISO() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+      function timeStr() {
+        const d = new Date();
+        return d.toLocaleTimeString();
+      }
+      todayLabel.textContent = new Date().toLocaleDateString();
+
+      // Auto mode: scanning determines check-in/out based on log state
+
+      // ==== Minimal logger ====
+      function log(msg) {
+        console.log(msg);
+        if (statusEl) {
+          statusEl.textContent = String(msg).slice(0, 140);
+        }
+      }
+
+      // ==== State ====
+      let scanRunning = false;
+      let svcUUID = null,
+        bleAddr = null;
+      let deBytes = null;
+      let mdocPubKey = null;
+      let readerKeyPair = null;
+      let skReader = null,
+        skDevice = null;
+      let transcriptAAD = null;
+      let sessionEstablished = false;
+      window.skDevice = skDevice;
+
+      function resetSessionState() {
+        try {
+          sessionEstablished = false;
+        } catch {}
+        try {
+          readerKeyPair = null;
+        } catch {}
+        try {
+          skReader = null;
+          skDevice = null;
+          window.skDevice = null;
+        } catch {}
+        try {
+          transcriptAAD = null;
+        } catch {}
+      }
+
+      async function disconnectBLE() {
+        try {
+          if (
+            window.BLE &&
+            typeof window.BLE.writeState === "function" &&
+            typeof window.BLE.isConnected === "function" &&
+            window.BLE.isConnected()
+          ) {
+            await window.BLE.writeState(0x02);
+            await new Promise((r) => setTimeout(r, 120));
+          }
+        } catch (e) {
+          console.warn("Error ending BLE session with state 0x02:", e);
+        }
+        try {
+          if (window.BLE && typeof window.BLE.disconnect === "function") {
+            window.BLE.disconnect();
+          }
+        } catch (e) {
+          console.warn("Error disconnecting BLE device:", e);
+        }
+        resetSessionState();
+      }
+
+      // BLE UUIDs are managed by the BLE transport module
+
+      // ==== QR Camera ====
+      async function startCamera() {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+        });
+        video.srcObject = stream;
+        await video.play();
+        canvas.width = video.videoWidth || 1280;
+        canvas.height = video.videoHeight || 720;
+        scanRunning = true;
+        statusEl.textContent = "Scanning…";
+        requestAnimationFrame(tick);
+      }
+      function stopCamera() {
+        scanRunning = false;
+        try {
+          video.pause();
+        } catch {}
+        if (video.srcObject) {
+          for (const t of video.srcObject.getTracks()) {
+            t.stop();
+          }
+          video.srcObject = null;
+        }
+      }
+      function tick() {
+        if (!scanRunning) return;
+        const ctx2d = canvas.getContext("2d", { willReadFrequently: true });
+        ctx2d.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const img = ctx2d.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(img.data, img.width, img.height, {
+          inversionAttempts: "dontInvert",
+        });
+        if (code?.data) {
+          stopCamera();
+          statusEl.textContent = "QR detected";
+          handleQrPayload(code.data, "camera");
+          return;
+        }
+        requestAnimationFrame(tick);
+      }
+      btnScan.addEventListener("click", () => {
+        void disconnectBLE();
+        startCamera().catch((e) => log("Camera error: " + e.message));
+      });
+      btnParseQr.addEventListener("click", () => {
+        handleQrPayload(qrInput.value, "manual");
+      });
+      btnClearQr.addEventListener("click", () => {
+        qrInput.value = "";
+        statusEl.textContent = "Idle";
+      });
+
+      // ==== DeviceEngagement helpers ====
+      function parseMdocUriAndDE(uri) {
+        const res = window.DeviceEngagement.parseMdocUriAndDE(uri);
+        deBytes = res.deBytes;
+        if (res.x && res.y) mdocPubKey = { x: res.x, y: res.y };
+        return { uuid: res.uuid, addr: res.addr };
+      }
+
+      // ==== Session key + transcript via modules ====
+      // Use SessionCrypto and SessionEstablishment provided by shared modules
+
+      // ==== Messages ====
+      async function buildLegacySessionEstablishmentWithData() {
+        const {
+          message,
+          keys,
+          transcriptAAD: aad,
+        } = await window.SessionEstablishment.buildLegacySessionEstablishmentWithData(
+          {
+            deBytes,
+            mdocPubKey,
+            readerKeyPair,
+            transcriptAAD,
+            skReader,
+            // Explicit request types for Visitor flow (avoid default 'full')
+            buildRequestByType: () =>
+              window.RequestBuilder.buildRequestByType([
+                "pid_minimal",
+                "mdl_minimal",
+              ]),
+            log,
+            CBOR,
+          },
+        );
+        if (keys) {
+          skReader = keys.readerKey;
+          skDevice = keys.deviceKey;
+          window.skDevice = skDevice;
+          sessionEstablished = true;
+          window.sessionEstablished = true;
+        }
+        if (aad) transcriptAAD = aad;
+        return message;
+      }
+
+      // ==== BLE transport via module ====
+
+      async function autoConnectFlow() {
+        // Connect
+        const connected = !!(
+          window.BLE &&
+          typeof window.BLE.isConnected === "function" &&
+          window.BLE.isConnected()
+        );
+        if (!connected) {
+          if (!svcUUID) throw new Error("Service UUID missing");
+          if (
+            !window.BLE ||
+            typeof window.BLE.connect !== "function" ||
+            typeof window.BLE.init !== "function"
+          ) {
+            throw new Error("BLE module not available");
+          }
+          window.BLE.init({
+            onAssembled: processS2CAssembled,
+            logger: log,
+            defaultChunk: parseInt(chunkInput.value, 10) || 185,
+          });
+          statusEl.textContent = `Connecting…`;
+          try {
+            await window.BLE.connect(svcUUID);
+          } catch (e) {
+            // If the underlying cached service/characteristics were invalidated, force a full reset and retry once
+            console.warn(
+              "First connect attempt failed, retrying after reset:",
+              e,
+            );
+            try {
+              await disconnectBLE();
+            } catch {}
+            await new Promise((r) => setTimeout(r, 300));
+            await window.BLE.connect(svcUUID);
+          }
+          await new Promise((r) => setTimeout(r, 300));
+        }
+        // Start session
+        await window.BLE.writeState(0x01);
+        await new Promise((r) => setTimeout(r, 300));
+        // Ephemeral key + transcript
+        readerKeyPair =
+          await window.SessionEstablishment.makeReaderEphemeralKeyPair();
+        await window.SessionEstablishment.exportReaderPublicToCoseKey(
+          readerKeyPair,
+        );
+        transcriptAAD =
+          await window.SessionEstablishment.buildTranscriptAAD(deBytes);
+        // Build + send request
+        const legacyMessage = await buildLegacySessionEstablishmentWithData();
+        statusEl.textContent = `Sending request… (${legacyMessage.length} bytes)`;
+        await window.BLE.sendFragmented(
+          legacyMessage,
+          parseInt(chunkInput.value, 10) || 185,
+        );
+        statusEl.textContent = "Request sent. Waiting for wallet…";
+      }
+
+      // ==== S->C assembly and processing ====
+      async function processS2CAssembled(assembled, reason = "final-flag") {
+        try {
+          const decoded = CBOR.decode(assembled);
+          // Treat as session response until keys are ready
+          let isSessionResponse = !skReader || !skDevice;
+          if (!isSessionResponse) {
+            // still allow by heuristic
+            if (decoded instanceof Map)
+              isSessionResponse =
+                decoded.has("eDeviceKey") ||
+                decoded.has("data") ||
+                decoded.has("status");
+            else if (decoded && typeof decoded === "object")
+              isSessionResponse =
+                "eDeviceKey" in decoded ||
+                "data" in decoded ||
+                "status" in decoded;
+          }
+          if (isSessionResponse) {
+            await processSessionResponse(assembled);
+          } else {
+            await decryptAndDisplayResponse(assembled);
+          }
+        } catch (e) {
+          console.warn("CBOR decode failed, treating as binary", e);
+        }
+      }
+
+      // BLE notifications assembly is handled in BLE transport module
+
+      // Bridges to WalletResponse helpers
+      // Avoid calling WalletResponse decryptors directly here because they render UI elements
+      // that don't exist on this page. We'll do local decrypt-to-object and then call the
+      // overridden display function.
+
+      async function decryptSessionEstablishmentDataLocal(encryptedData) {
+        // IV: mdoc identifier (8 bytes) || counter (4 bytes, big-endian 1)
+        const mdocIdentifier = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 1]);
+        const iv = new Uint8Array(12);
+        iv.set(mdocIdentifier, 0);
+        new DataView(iv.buffer, 8, 4).setUint32(0, 1, false);
+        if (!window.skDevice) throw new Error("SKDevice key not set");
+        const key = await crypto.subtle.importKey(
+          "raw",
+          new Uint8Array(window.skDevice),
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"],
+        );
+        const plaintext = await crypto.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv,
+            additionalData: new Uint8Array(0),
+            tagLength: 128,
+          },
+          key,
+          encryptedData,
+        );
+        return CBOR.decode(new Uint8Array(plaintext));
+      }
+
+      async function decryptCoseEncrypt0ToObjectLocal(encryptedCose) {
+        const cose = CBOR.decode(encryptedCose);
+        if (!Array.isArray(cose) || cose.length !== 3)
+          throw new Error("Invalid COSE_Encrypt0");
+        const [_prot, unprot, ciphertext] = cose;
+        const iv =
+          unprot instanceof Map ? unprot.get(5) : unprot ? unprot[5] : null;
+        if (!iv) throw new Error("No IV in COSE unprotected header");
+        if (!window.skDevice) throw new Error("SKDevice key not set");
+        const key = await crypto.subtle.importKey(
+          "raw",
+          new Uint8Array(window.skDevice),
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"],
+        );
+        const plaintext = await crypto.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv: new Uint8Array(iv),
+            additionalData: new Uint8Array(0),
+            tagLength: 128,
+          },
+          key,
+          new Uint8Array(ciphertext),
+        );
+        return CBOR.decode(new Uint8Array(plaintext));
+      }
+
+      // ==== Session finalization (from index) simplified ====
+      async function processSessionResponse(assembled) {
+        if (!readerKeyPair)
+          throw new Error("Reader ephemeral key pair not initialized");
+        let decoded = null;
+        try {
+          decoded = CBOR.decode(assembled);
+        } catch {}
+        const toMap = (v) => {
+          if (!v) return null;
+          if (v instanceof Map) return v;
+          if (typeof v === "object") {
+            const m = new Map();
+            for (const k of Object.keys(v)) m.set(k, v[k]);
+            return m;
+          }
+          return null;
+        };
+        const decodedMap = toMap(decoded);
+        // Derive keys using DeviceEngagement key
+        const mdocPub = await window.SessionCrypto.importMdocPubKeyXY(
+          mdocPubKey.x,
+          mdocPubKey.y,
+        );
+        const sharedSecretBuffer =
+          await window.SessionCrypto.deriveSharedSecretBits(
+            readerKeyPair.privateKey,
+            mdocPub,
+          );
+        transcriptAAD =
+          await window.SessionEstablishment.buildTranscriptAAD(deBytes);
+        const keys = await window.SessionCrypto.deriveSessionKey(
+          new Uint8Array(sharedSecretBuffer),
+          transcriptAAD,
+        );
+        skReader = keys.readerKey;
+        skDevice = keys.deviceKey;
+        window.skDevice = skDevice;
+        sessionEstablished = true;
+        // Decrypt raw data if present
+        const responseData = decodedMap
+          ? decodedMap.get("data") || decodedMap.get(4)
+          : null;
+        const toBytes = (v) => {
+          try {
+            if (v && v.constructor && v.constructor.name === "Tagged")
+              v = v.value;
+          } catch {}
+          if (v instanceof Uint8Array) return v;
+          if (ArrayBuffer.isView(v))
+            return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+          if (v instanceof ArrayBuffer) return new Uint8Array(v);
+          if (Array.isArray(v)) return new Uint8Array(v);
+          return null;
+        };
+        const dataBytes = toBytes(responseData);
+        if (dataBytes && dataBytes.length > 0) {
+          const deviceResponse =
+            await decryptSessionEstablishmentDataLocal(dataBytes);
+          await handleDeviceResponseForVisitor(deviceResponse);
+        } else {
+          // In alternate flow, wallet may send DeviceResponse directly as the first message
+          try {
+            const deviceResponse =
+              await decryptCoseEncrypt0ToObjectLocal(assembled);
+            await handleDeviceResponseForVisitor(deviceResponse);
+          } catch (e) {
+            console.warn("Fallback decrypt failed:", e);
+          }
+        }
+      }
+
+      // ==== Extract and log visitor info ====
+      function textFromValue(elementValue) {
+        try {
+          if (
+            elementValue &&
+            elementValue.constructor &&
+            elementValue.constructor.name === "Tagged"
+          ) {
+            return String(elementValue.value);
+          }
+          if (elementValue instanceof Uint8Array) return "";
+          if (elementValue instanceof Date) return elementValue.toISOString();
+          if (typeof elementValue === "string") return elementValue;
+          if (typeof elementValue === "number") return String(elementValue);
+          if (typeof elementValue === "boolean")
+            return elementValue ? "true" : "false";
+          return String(elementValue);
+        } catch {
+          return "";
+        }
+      }
+      function _findNamesInNameSpaces(nameSpaces) {
+        const getField = (o, k) => (o instanceof Map ? o.get(k) : o?.[k]);
+        const nsEntries =
+          nameSpaces instanceof Map
+            ? Array.from(nameSpaces.entries())
+            : Object.entries(nameSpaces || {});
+        let foundLN = null,
+          foundFN = null;
+        for (const [nsName, nsItems] of nsEntries) {
+          if (!Array.isArray(nsItems)) continue;
+          for (let item of nsItems) {
+            try {
+              if (
+                item &&
+                item.constructor &&
+                item.constructor.name === "Tagged" &&
+                item.tag === 24
+              ) {
+                const bytes = new Uint8Array(item.value);
+                item = CBOR.decode(bytes);
+              }
+              const ei = getField(item, "elementIdentifier");
+              const ev = getField(item, "elementValue");
+              if (ei === "family_name" || ei === "family_name_birth")
+                foundLN = foundLN || textFromValue(ev);
+              if (ei === "given_name" || ei === "given_name_birth")
+                foundFN = foundFN || textFromValue(ev);
+              if (foundLN && foundFN)
+                return { lastName: foundLN, firstName: foundFN };
+            } catch (_) {}
+          }
+        }
+        return { lastName: foundLN || "", firstName: foundFN || "" };
+      }
+      function extractVisitorInfo(deviceResponse) {
+        const getField = (o, k) => (o instanceof Map ? o.get(k) : o?.[k]);
+        const documents = getField(deviceResponse, "documents");
+        if (!Array.isArray(documents) || documents.length === 0)
+          throw new Error("No documents");
+        let best = null;
+        for (const doc of documents) {
+          const docType = getField(doc, "docType") || "Unknown";
+          const issuerSigned = getField(doc, "issuerSigned");
+          const deviceSigned = getField(doc, "deviceSigned");
+          let ln = "",
+            fn = "";
+          if (issuerSigned) {
+            const nameSpaces = getField(issuerSigned, "nameSpaces");
+            if (nameSpaces) {
+              const res = _findNamesInNameSpaces(nameSpaces);
+              ln = res.lastName || ln;
+              fn = res.firstName || fn;
+            }
+          }
+          if (!ln && !fn && deviceSigned) {
+            const nameSpaces = getField(deviceSigned, "nameSpaces");
+            if (nameSpaces) {
+              const res = _findNamesInNameSpaces(nameSpaces);
+              ln = res.lastName || ln;
+              fn = res.firstName || fn;
+            }
+          }
+          if (ln || fn) {
+            const label =
+              docType === "eu.europa.ec.eudi.pid.1"
+                ? "EUDI PID"
+                : docType.startsWith("org.iso.18013.5.1")
+                  ? "mDL"
+                  : docType;
+            best = { lastName: ln || "", firstName: fn || "", docType: label };
+            break;
+          }
+        }
+        return best || { lastName: "", firstName: "", docType: "Unknown" };
+      }
+
+      function extractVisitorFromModel(model) {
+        if (!model || !Array.isArray(model.documents)) return null;
+        for (const doc of model.documents) {
+          const docType = doc.docType || "Unknown";
+          const nsObj =
+            doc.issuerSigned && doc.issuerSigned.nameSpaces
+              ? doc.issuerSigned.nameSpaces
+              : {};
+          let ln = "",
+            fn = "";
+          for (const nsName of Object.keys(nsObj)) {
+            const items = Array.isArray(nsObj[nsName]) ? nsObj[nsName] : [];
+            for (const it of items) {
+              const id =
+                it && it.elementIdentifier ? String(it.elementIdentifier) : "";
+              if (id === "family_name" || id === "family_name_birth")
+                ln = ln || it.text || "";
+              if (id === "given_name" || id === "given_name_birth")
+                fn = fn || it.text || "";
+              if (ln && fn) break;
+            }
+            if (ln && fn) break;
+          }
+          if (ln || fn) {
+            const label =
+              docType === "eu.europa.ec.eudi.pid.1"
+                ? "EUDI PID"
+                : docType.startsWith("org.iso.18013.5.1")
+                  ? "mDL"
+                  : docType;
+            return { lastName: ln || "", firstName: fn || "", docType: label };
+          }
+        }
+        return null;
+      }
+
+      async function verifyDocumentModel(model) {
+        const docs = Array.isArray(model?.documents) ? model.documents : [];
+        if (!docs.length) return { allValid: true, results: [] };
+        if (
+          !window.Verification ||
+          typeof window.Verification.verifyCredentialSignature !== "function"
+        ) {
+          return {
+            allValid: false,
+            results: [],
+            error: "Verification module not loaded",
+          };
+        }
+        const results = [];
+        let allValid = true;
+        for (const doc of docs) {
+          try {
+            const res =
+              await window.Verification.verifyCredentialSignature(doc);
+            results.push(res);
+            const claimsOk = res?.claims?.allMatched !== false;
+            const holderOk = res?.holderAuthValid !== false;
+            const signatureOk = res?.signatureValid !== false;
+            if (!claimsOk || !holderOk || !signatureOk) allValid = false;
+          } catch (e) {
+            allValid = false;
+            results.push({
+              signatureValid: false,
+              errors: [String(e?.message || e)],
+            });
+          }
+        }
+        return { allValid, results };
+      }
+
+      async function handleDeviceResponseForVisitor(deviceResponse) {
+        try {
+          console.log("Device Response:", deviceResponse);
+          const model =
+            window.WalletResponse.buildResponseViewModel(deviceResponse);
+          const verification = await verifyDocumentModel(model);
+          if (!verification.allValid) {
+            console.warn(
+              "Verification failed for visitor response:",
+              verification,
+            );
+            statusEl.textContent = "Verification failed";
+            await disconnectBLE();
+            return;
+          }
+          const person =
+            extractVisitorFromModel(model) ||
+            extractVisitorInfo(deviceResponse);
+          console.log("Extracted person:", person);
+          if (person && (person.lastName || person.firstName))
+            addVisitorEntryAuto(person);
+          // Auto-disconnect once we have processed the response to avoid stale GATT objects on next scan
+          await disconnectBLE();
+          statusEl.textContent = "Done — disconnected";
+        } catch (e) {
+          console.warn("Visitor info parse failed:", e);
+        }
+      }
+
+      function loadLog() {
+        try {
+          const s = localStorage.getItem("visitor_log");
+          return s ? JSON.parse(s) : [];
+        } catch {
+          return [];
+        }
+      }
+      function saveLog(arr) {
+        try {
+          localStorage.setItem("visitor_log", JSON.stringify(arr));
+        } catch {}
+      }
+      function renderTable() {
+        const tbody = document.querySelector("#visitorTable tbody");
+        const data = loadLog();
+        tbody.innerHTML = data
+          .map(
+            (row) =>
+              `<tr><td>${row.date}</td><td>${row.lastName || ""}</td><td>${row.firstName || ""}</td><td>${row.docType || ""}</td><td>${row.timeIn || ""}</td><td>${row.timeOut || ""}</td></tr>`,
+          )
+          .join("");
+      }
+      function addVisitorEntryAuto(person) {
+        const date = todayISO();
+        const now = timeStr();
+        const data = loadLog();
+        const matches = data
+          .map((r, i) => ({ r, i }))
+          .filter(
+            (x) =>
+              x.r.date === date &&
+              x.r.lastName === person.lastName &&
+              x.r.firstName === person.firstName,
+          )
+          .sort((a, b) => a.i - b.i);
+        if (matches.length === 0) {
+          // New entry → Check In
+          data.push({
+            date,
+            lastName: person.lastName,
+            firstName: person.firstName,
+            docType: person.docType,
+            timeIn: now,
+            timeOut: "",
+          });
+        } else {
+          // Existing entry → prefer to set Time Out on the latest open row
+          let updated = false;
+          for (let k = matches.length - 1; k >= 0; k--) {
+            const idx = matches[k].i;
+            if (!data[idx].timeOut) {
+              data[idx].timeOut = now;
+              data[idx].docType = data[idx].docType || person.docType;
+              updated = true;
+              break;
+            }
+          }
+          if (!updated) {
+            // All previous entries are closed → start a new Check In
+            data.push({
+              date,
+              lastName: person.lastName,
+              firstName: person.firstName,
+              docType: person.docType,
+              timeIn: now,
+              timeOut: "",
+            });
+          }
+        }
+        saveLog(data);
+        renderTable();
+      }
+      renderTable();
+
+      // Reset visitor log (local storage + table)
+      if (btnResetVisitor) {
+        btnResetVisitor.addEventListener("click", () => {
+          try {
+            localStorage.removeItem("visitor_log");
+          } catch {}
+          renderTable();
+        });
+      }
+
+      // ==== QR payload handler → connection ====
+      async function handleQrPayload(raw, sourceLabel) {
+        const payload = (raw || "").trim();
+        if (!payload) {
+          statusEl.textContent = "No payload";
+          return;
+        }
+        await disconnectBLE();
+        await new Promise((r) => setTimeout(r, 150));
+
+        let parsed;
+        try {
+          parsed = parseMdocUriAndDE(payload);
+        } catch (e) {
+          const reason = e?.message || e;
+          statusEl.textContent = `Parse failed${reason ? `: ${reason}` : ""}`;
+          console.error("QR parse error:", e, payload);
+          return;
+        }
+
+        svcUUID = parsed.uuid;
+        bleAddr = parsed.addr;
+        if (qrInput) qrInput.value = payload;
+        statusEl.textContent = `Parsed from ${sourceLabel || "QR"}`;
+
+        try {
+          await autoConnectFlow();
+        } catch (e) {
+          statusEl.textContent = `BLE error: ${e.message || e}`;
+          console.error("Auto-connect failed:", e);
+        }
+      }
+    </script>
+  </body>
+</html>

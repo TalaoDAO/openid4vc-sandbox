@@ -1,0 +1,7 @@
+# Standalone external API client; no Hub ORM, database, Redis or signing dependencies.
+Flask==3.1.3
+requests==2.34.2
+qrcode==8.2
+Pillow==12.3.0
+gunicorn==25.1.0
+joserfc==1.7.7

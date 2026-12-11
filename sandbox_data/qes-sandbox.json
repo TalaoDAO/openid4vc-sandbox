@@ -1,0 +1,35 @@
+{
+  "claims": {
+    "userName": "C_1235",
+    "credentialID": "DF6757874",
+    "signatureQualifier": "eu_eidas_qes",
+    "certificateFingerprint": "03ABDB1351791575ABF717D96DEC296BC05A3F33FB10154D5958833880DBF3E7"
+  },
+  "approval": {
+    "type": "https://cloudsignatureconsortium.org/2025/qes-approval",
+    "credential_ids": [
+      "qes_attestation"
+    ],
+    "transaction_data_hashes_alg": [
+      "sha-256"
+    ],
+    "numSignatures": 1,
+    "signatureQualifier": "eu_eidas_qes",
+    "documentInfos": [
+      {
+        "label": "CSC Data Model Bindings v1.0.0",
+        "hash": "6KCwNEH080pVfLUSmRfNOThk/dOWh3zjkg2SzIEcki0=",
+        "hashType": "sodr",
+        "access": {
+          "type": "public"
+        },
+        "href": "https://cloudsignatureconsortium.org/wp-content/uploads/2025/10/data-model-bindings.pdf",
+        "checksum": "sha256-6KCwNEH080pVfLUSmRfNOThk/dOWh3zjkg2SzIEcki0="
+      }
+    ],
+    "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+    "locations": [
+      "https://istec.waltidpre.accv.es/csc/v2"
+    ]
+  }
+}
