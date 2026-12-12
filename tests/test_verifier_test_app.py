@@ -723,3 +723,39 @@ def test_no_claims_haip_card_uses_dedicated_verifier(monkeypatch):
     assert response.status_code == 200
     assert captured == [{'verifier': 'haip-pid-no-claims',
         'presentation_configuration_id': 'pid-mdoc-no-claims', 'expires_in': 300}]
+
+
+@pytest.mark.parametrize("api_status", [201, 403])
+def test_bcdiploma_is_haip_eleven_using_existing_verifier_two(monkeypatch, api_status):
+    captured = []
+
+    def post(url, **kwargs):
+        captured.append((url, kwargs))
+        body = ({"presentation_id": "diploma-test", "qr_code_content": "haip-vp://test"}
+                if api_status == 201 else {"error": "forbidden"})
+        return SimpleNamespace(status_code=api_status, json=lambda: body)
+
+    monkeypatch.setattr(test_app.requests, "post", post)
+    monkeypatch.setattr(test_app, "_load_authorization_request_json", lambda *args: "{}")
+    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
+    page = client.get("/haip/11")
+    assert page.status_code == 200
+    assert b"BCdiploma" in page.data
+    assert b"bcdiploma-degree-sd-jwt" in page.data
+    case_id = re.search(rb'name="use_case" value="(\d+)"', page.data)[1].decode()
+    response = client.post("/start", data={"use_case": case_id})
+    assert len(captured) == 1
+    url, kwargs = captured[0]
+    assert url == "http://hub.example/api/v1/presentations"
+    assert kwargs["headers"]["X-API-Key"] == TEST_SETTINGS.api_key
+    assert kwargs["json"] == {
+        "verifier": "haip-verifier-2",
+        "presentation_configuration_id": "bcdiploma-degree-sd-jwt",
+        "expires_in": 300,
+    }
+    assert response.status_code == (200 if api_status == 201 else 302)
+    if api_status == 403:
+        assert "forbidden" in client.get(response.location).get_data(as_text=True)
+    # Appending the scenario preserves the previous HAIP test numbers.
+    assert b"bridge-france-identite-pid-mdoc" in client.get("/haip/9").data
+    assert b"pid-mdoc-no-claims" in client.get("/haip/10").data

@@ -192,6 +192,10 @@ USE_CASES = (
     {"name": "PID mdoc — no attributes requested", "profile": "haip",
      "description": "Verify PID authenticity and holder binding without requesting identity attributes. Technical document metadata remains visible.",
      "verifier": "haip-pid-no-claims", "presentation_configuration_id": "pid-mdoc-no-claims"},
+    # Verifier HAIP #11 — BCDiploma SD-JWT on the existing HAIP Verifier 2.
+    {"name": "BCdiploma · Degree completion (SD-JWT)", "profile": "haip",
+     "description": "Present the BCdiploma pilot SD-JWT degree: holder names, degree title, academic year and awarding institution. Fictitious test credentials have no legal value.",
+     "verifier": "haip-verifier-2", "presentation_configuration_id": "bcdiploma-degree-sd-jwt"},
     # Maximum: twenty-three fixed use cases across all profiles.
 )
 

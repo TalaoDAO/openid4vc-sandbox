@@ -40,6 +40,17 @@ sandbox configuration and are not derived from HUB_API_BASE_URL.
 connectivity. Creating an issuance or presentation is an explicit action and
 uses real resources and quotas on the configured Hub.
 
+## BCdiploma degree verification
+
+Verifier HAIP **#11** presents a BCdiploma degree completion SD-JWT to the existing
+`haip-verifier-2`, using `bcdiploma-degree-sd-jwt`. Provision this configuration
+through the Hub's `scripts/install_bcdiploma_presentation.py` before starting.
+The editable template requests the five mandatory degree attributes and requires
+cryptographic holder binding. Existing Issuer HAIP #18 supplies the fictitious
+SD-JWT attestation; grade and ECTS credits are not required for presentation.
+No new Verifier, Issuer, API key or trust exception is created by this sandbox.
+The original HAIP #1–#10 keep their numbers. No complete Wallet journey is claimed.
+
 ## Validation
 
 ```bash

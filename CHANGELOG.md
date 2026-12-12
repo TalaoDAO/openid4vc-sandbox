@@ -2,6 +2,10 @@
 
 ## Unreleased — extraction tooling cleanup (2026-12-12)
 
+- Add Verifier HAIP #11 for the BCdiploma degree completion SD-JWT, using the
+  existing haip-verifier-2 and the dedicated bcdiploma-degree-sd-jwt presentation.
+  Preserve previous scenario numbers; resources remain managed by the Hub.
+
 - Recover the standalone Reader launcher and five OIDC browser tests from Hub.
 - Document running those tools from this independent checkout and distinguish
   local companion configuration paths from absolute AWS paths.
