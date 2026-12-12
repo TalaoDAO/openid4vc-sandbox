@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — extraction tooling cleanup (2026-12-12)
+
+- Recover the standalone Reader launcher and five OIDC browser tests from Hub.
+- Document running those tools from this independent checkout and distinguish
+  local companion configuration paths from absolute AWS paths.
+- No runtime, secret, callback, database or API-contract change. Component
+  version remains 0.1.1; deployment is independent of the Hub cleanup.
+
 ## 0.1.1 — 2026-12-11
 
 - Add Issuer HAIP #20: Eileen Collins PID mdoc with a JPEG 2000 portrait,

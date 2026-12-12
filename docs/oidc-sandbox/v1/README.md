@@ -1,4 +1,7 @@
 > Extracted to openid4vc-sandbox. Runtime/config paths below now use the separate checkout.
+
+> The sandbox runtime lives in its independent checkout. Administrative installer
+> commands below run from the Hub checkout with an explicit sandbox configuration path.
 > Hub provisioning scripts remain in openid4vc-hub; run them there with the new --sandbox-config path.
 
 # OIDC sandbox demonstrations — v1
@@ -124,7 +127,7 @@ From the repository root, prepare the five clients while the bridge is running:
 .venv/bin/python scripts/create_bridge_demo_clients.py \
   --target local \
   --bridge-config eudi-oidc-bridge/.local/integration-preview/bridge-secrets.json \
-  --sandbox-config sandbox-secrets.json \
+  --sandbox-config ../openid4vc-sandbox/sandbox-secrets.json \
   --sandbox-origin http://127.0.0.1:5077 \
   --admin-url http://127.0.0.1:5076 \
   --pid-policy haip-pid-mdoc \
@@ -395,7 +398,7 @@ The existing installer can add just this scenario:
 .venv/bin/python scripts/create_bridge_demo_clients.py \
   --target local \
   --bridge-config eudi-oidc-bridge/.local/integration-preview/bridge-secrets.json \
-  --sandbox-config sandbox-secrets.json \
+  --sandbox-config ../openid4vc-sandbox/sandbox-secrets.json \
   --sandbox-origin http://127.0.0.1:5077 \
   --admin-url http://127.0.0.1:5076 \
   --prefix local-sandbox-demo \

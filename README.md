@@ -47,6 +47,7 @@ uses real resources and quotas on the configured Hub.
 node tools/mdoc-web-verifier/test-ble-selection.cjs
 node tools/mdoc-web-verifier/test-claim-selection.cjs
 node tools/mdoc-web-verifier/test-developer-log.cjs
+node --test tests/bridge_demos.test.cjs
 ```
 
 All Python tests in this repository use synthetic HTTP responses and temporary
@@ -70,3 +71,6 @@ Additional local Wallet acceptance was explicitly waived on 11 December 2026.
 Automated tests and a successful health check do not establish a complete Wallet journey.
 
 Reader upstream attribution and license are retained under tools/mdoc-web-verifier/.
+
+The standalone Reader can also be started with `python3 ready.py` (loopback port 8765).
+The launcher and OIDC browser tests were recovered from the Hub during the extraction cleanup.
