@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — OIDC portrait preview (2026-12-13)
+
+- Display validated identity portrait/picture claims as raster images, with original
+  format, dimensions and decoded byte size. Convert JPEG 2000 to PNG for browser
+  preview and replace encoded image strings with metadata in technical details.
+- Bound preview sizes; unsupported images do not interrupt authentication. No
+  remote image fetch. Age and subject-only privacy checks remain unchanged.
+
 ## 0.1.2 — 2026-12-13
 
 - Point the local Hub API at 192.168.0.65:5000 and return to the independent

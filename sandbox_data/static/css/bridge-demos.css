@@ -6,3 +6,5 @@ nav{flex-wrap:wrap;align-items:center;row-gap:10px}
 .demo-card [role="status"]:empty{display:none}
 .passkey-note{font-size:.94rem;color:#51677b}
 button.secondary{background:#edf3fa;color:#1858ba}
+
+.identity-portrait{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;margin:1.5rem 0}.identity-portrait img{display:block;width:auto;height:auto;max-width:min(100%,240px);max-height:320px;object-fit:contain;border-radius:12px}.identity-portrait figcaption{line-height:1.7;overflow-wrap:anywhere}

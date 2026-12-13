@@ -517,3 +517,110 @@ def test_identity_sandbox_displays_all_received_oidc_attributes_without_technica
     trace = browser.get(trace_url, base_url='https://sandbox.example')
     for value in ['1990-01-01', 'pairwise-test-sub']:
         assert value not in trace.text
+
+
+def sample_portrait(format='PNG'):
+    from io import BytesIO
+    from PIL import Image
+    output = BytesIO()
+    Image.new('RGB', (40, 60), (50, 90, 130)).save(output, format=format)
+    return output.getvalue()
+
+
+@pytest.mark.parametrize('format,wrapped', [('PNG', False), ('JPEG', True), ('JPEG2000', False)])
+def test_identity_portrait_is_rendered_with_original_metadata(oidc_client, format, wrapped):
+    from io import BytesIO
+    from PIL import Image
+    app, context = oidc_client
+    raw = sample_portrait(format)
+    value = base64.urlsafe_b64encode(raw).decode().rstrip('=')
+    if wrapped:
+        value = 'data:image/jpeg;base64,' + value
+    context['identity_claims'] = {'portrait': value, 'pid_claims': {'picture': value}}
+    browser, callback = start(app, context)
+    response = browser.get(callback, base_url='https://sandbox.example')
+    assert response.status_code == 200
+    assert response.text.count('class="identity-portrait"') == 1
+    assert f'Format: {format}' in response.text
+    assert '40 × 60 pixels' in response.text
+    assert f'Original image size: {len(raw)} bytes' in response.text
+    assert 'width="40" height="60"' in response.text
+    preview = re.search(r'<img src="data:image/[^;]+;base64,([^"]+)"', response.text).group(1)
+    with Image.open(BytesIO(base64.b64decode(preview))) as image:
+        assert image.size == (40, 60)
+        assert image.format == ('PNG' if format == 'JPEG2000' else format)
+    if format == 'JPEG2000':
+        assert 'Browser preview converted to PNG.' in response.text
+    assert value not in response.text.split('<details>')[1]  # No giant base64 in technical details.
+    trace_url = re.search(r'href="([^"]+/trace/[^"]+)"', response.text).group(1)
+    assert value not in browser.get(trace_url, base_url='https://sandbox.example').text
+
+
+@pytest.mark.parametrize('value', ['https://example.com/photo.jpg', '<script>alert(1)</script>',
+                                  'data:image/svg+xml;base64,PHN2Zy8+', 'not base64',
+                                  base64.b64encode(b'not an image').decode()])
+def test_invalid_portrait_does_not_break_valid_authentication_or_create_image(oidc_client, value):
+    app, context = oidc_client
+    context['identity_claims'] = {'portrait': value}
+    browser, callback = start(app, context)
+    response = browser.get(callback, base_url='https://sandbox.example')
+    assert response.status_code == 200
+    assert 'Identity verified' in response.text
+    assert 'Image preview unavailable' in response.text
+    assert '<img' not in response.text
+    assert value not in response.text
+
+
+def test_oversized_portrait_is_not_decoded():
+    from test_bridge_app import present_identity_images
+    info, claims, portraits = present_identity_images({'portrait': 'a' * 12_000_001}, {})
+    assert 'oversized' in info['portrait']
+    assert portraits == []
+
+
+def test_image_dimension_limit():
+    from io import BytesIO
+    from PIL import Image
+    from test_bridge_app import present_identity_images
+    output = BytesIO()
+    Image.new('1', (4001, 4000)).save(output, format='PNG')
+    info, _, portraits = present_identity_images({'portrait': base64.b64encode(output.getvalue()).decode()}, {})
+    assert 'unavailable' in info['portrait']
+    assert portraits == []
+
+
+def test_age_response_does_not_display_portrait(oidc_client):
+    app, context = oidc_client
+    context.update(age_claims=True, identity_claims={'portrait': base64.b64encode(sample_portrait()).decode()})
+    browser = app.test_client()
+    page = browser.get('/bridge-age/', base_url='https://sandbox.example')
+    token = re.search(r'name="csrf" value="([^\"]+)"', page.text).group(1)
+    started = browser.post('/bridge-age/start', data={'csrf': token}, base_url='https://sandbox.example')
+    values = parse_qs(urlsplit(started.location).query)
+    context['nonce'] = values['nonce'][0]
+    response = browser.get('/bridge-age/callback?state=' + values['state'][0] + '&code=test-code',
+                           base_url='https://sandbox.example')
+    assert response.status_code == 200
+    assert 'data:image' not in response.text
+    assert 'Original image size' not in response.text
+
+
+def test_age_popup_stored_result_does_not_expose_portrait(oidc_client):
+    app, context = oidc_client
+    context['age_claims'] = True
+    context['identity_claims'] = {'portrait': base64.b64encode(sample_portrait()).decode()}
+    browser = app.test_client()
+    page = browser.get('/bridge-age-branded/', base_url='https://sandbox.example')
+    token = re.search(r'name="csrf" value="([^"]+)"', page.text).group(1)
+    started = browser.post('/bridge-age-branded/start', data={'csrf': token, 'mode': 'popup', 'flow': 'a'*32},
+                           base_url='https://sandbox.example')
+    values = parse_qs(urlsplit(started.location).query)
+    context['nonce'] = values['nonce'][0]
+    response = browser.get('/bridge-age-branded/callback?state=' + values['state'][0] + '&code=test-code',
+                           base_url='https://sandbox.example')
+    identifier = re.search(r'data-result="([^"]+)"', response.text).group(1)
+    url = '/bridge-age-branded/result/' + identifier
+    result = browser.get(url, base_url='https://sandbox.example')
+    assert result.status_code == 200 and 'Age eligibility confirmed' in result.text
+    assert 'data:image' not in result.text and 'Original image size' not in result.text
+    assert app.test_client().get(url, base_url='https://sandbox.example').status_code == 404

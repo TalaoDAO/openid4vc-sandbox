@@ -85,3 +85,13 @@ Reader upstream attribution and license are retained under tools/mdoc-web-verifi
 
 The standalone Reader can also be started with `python3 ready.py` (loopback port 8765).
 The launcher and OIDC browser tests were recovered from the Hub during the extraction cleanup.
+
+## Identity portrait display
+
+The identity OIDC demos show received `portrait` and `picture` attributes as images
+(including nested claims), with the original format, pixel dimensions and decoded
+byte size. PNG, JPEG, JPEG 2000 and WebP are supported; JPEG 2000 uses a PNG browser
+preview. Technical details replace encoded image strings with these characteristics.
+Remote image URLs are not fetched. Preview limits: 8 MB decoded, 16 million pixels;
+invalid or unsupported images show a placeholder without failing a valid login.
+Age and pseudonymous demos retain their existing restrictions on identity claims.
