@@ -1,6 +1,6 @@
 # OpenID4VC Sandbox
 
-Independent component version: **0.1.1** (11 December 2026).
+Independent component version: **0.1.2** (13 December 2026).
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
@@ -27,7 +27,7 @@ live SQLite file by a filesystem copy. Stop the sandbox before moving state.
 Start using the existing local callbacks on port 5077:
 
 ```bash
-MYENV=local HUB_API_BASE_URL=http://192.168.0.101:5000 .venv/bin/python sandbox.py --host 0.0.0.0 --port 5077
+MYENV=local HUB_API_BASE_URL=http://192.168.0.65:5000 .venv/bin/python sandbox.py --host 0.0.0.0 --port 5077
 ```
 
 HUB_API_BASE_URL overrides the historical default Hub address. A .env file is

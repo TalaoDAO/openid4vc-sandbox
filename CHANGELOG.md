@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-13
+
+- Point the local Hub API at 192.168.0.65:5000 and return to the independent
+  Wallet Connectors site at 192.168.0.65:5093.
+- Preserve all five OIDC client IDs, issuers, exact callbacks and browser state.
+  Validate sandbox/Bridge roundtrips with approval and cancellation.
+- No database, key, API contract or production callback changes.
+  See deploy/BRIDGE_EXTRACTION_RELEASE.md for rollout and validation.
+
+
 ## Unreleased — extraction tooling cleanup (2026-12-12)
 
 - Add Verifier HAIP #11 for the BCdiploma degree completion SD-JWT, using the

@@ -85,7 +85,7 @@ Each tab/transaction can therefore retain its own entry without a shared
 navigation cookie. No callback URL, client registration or credential JSON is
 changed. The popup message still contains only its completion references.
 
-Return links are fixed: `/` for the sandbox; `http://192.168.0.20:5000/` for the
+Return links are fixed: `/` for the sandbox; `http://192.168.0.65:5093/` for the
 local Wallet Connectors home; `https://wallet-connectors.com/` on AWS. Neither
 Referer nor `return_to` nor a supplied URL chooses a destination. Cancelling
 on the bridge still follows the existing OIDC callback; the sandbox's cancelled

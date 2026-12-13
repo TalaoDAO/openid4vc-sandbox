@@ -360,7 +360,7 @@ def test_demo_navigation_uses_entry_across_cards_and_forms(oidc_client, prefix, 
     else:
         assert f'href="/bridge/?entry={expected}"' in page
     if expected == 'connectors':
-        assert 'href="http://192.168.0.20:5000/"' in page
+        assert 'href="http://192.168.0.65:5093/"' in page
 
 
 @pytest.mark.parametrize('entry', ['connectors', 'sandbox'])

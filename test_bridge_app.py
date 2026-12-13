@@ -28,7 +28,7 @@ SCENARIOS = {
     'age_branded': dict(path='/bridge-age-branded', key='oidc_bridge_age_branded', title='Branded age verification', description='Northstar Events: a fictional company demonstrating a custom name, logo and colour, with redirect or popup.',
                         passkey_note='No passkey. Present a fresh Wallet proof of age, with the same checks in this window or a popup.', scope='openid age_verification'),
 }
-CONNECTORS_HOME = {'local': 'http://192.168.0.20:5000/', 'aws': 'https://wallet-connectors.com/'}
+CONNECTORS_HOME = {'local': 'http://192.168.0.65:5093/', 'aws': 'https://wallet-connectors.com/'}
 NAVIGATION = """<nav aria-label="Demo navigation">
 {% if navigation_entry == 'connectors' %}<a href="{{ connectors_home }}">← Back to Wallet Connectors</a>{% else %}<a href="/">← Back to sandbox</a>{% endif %}
 {% if scenario_id != 'pid' or result or error %}<a href="{{ demo_link('/bridge/') }}">All Wallet demos</a>{% endif %}

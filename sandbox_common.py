@@ -17,7 +17,7 @@ import requests
 
 SANDBOX_SECRETS_PATH = Path(__file__).resolve().with_name("sandbox-secrets.json")
 DEFAULT_HUB_API_BASE_URLS = {
-    "local": "http://192.168.0.202:5000",
+    "local": "http://192.168.0.65:5000",
     "aws": "https://openid4vc-hub.com",
 }
 
