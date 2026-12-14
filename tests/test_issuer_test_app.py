@@ -639,19 +639,19 @@ def test_authorization_code_scenario_requires_an_interaction_configuration():
         raise AssertionError("Authorization Code must configure an interaction")
 
 
-def test_historical_por_after_pid_is_available_as_haip_17(monkeypatch):
+def test_historical_por_after_pid_is_available_as_haip_16(monkeypatch):
     def unavailable(*args, **kwargs):
         raise test_app.requests.ConnectionError("Hub unavailable")
 
     monkeypatch.setattr(test_app.requests, "get", unavailable)
     haip = [scenario for scenario in test_app.ISSUERS if scenario["profile"] == "haip"]
-    assert haip[15]["selection_id"] == "haip-employee-issuer:employee-after-pid"
-    assert haip[16]["selection_id"] == "haip-por-issuer:por-after-pid"
+    assert haip[14]["selection_id"] == "haip-employee-issuer:employee-after-pid"
+    assert haip[15]["selection_id"] == "haip-por-issuer:por-after-pid"
     assert not any(s["selection_id"] == "core-por-issuer:por-after-pid" for s in test_app.ISSUERS)
     browser = test_app.create_issuer_app(TEST_SETTINGS).test_client()
     menu = browser.get("/")
     assert b"haip-por-issuer:por-after-pid" in menu.data
-    page = browser.get("/haip/17")
+    page = browser.get("/haip/16")
     assert page.status_code == 200
     assert b"PoR after PID verification" in page.data
     assert b"fictitious" in page.data

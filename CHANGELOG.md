@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — retrait des scénarios France Identité (2026-12-14)
+
+- Retirer les deux scénarios de compatibilité PID mdoc France Identité des
+  catalogues Issuer Core et HAIP. Les scénarios HAIP suivants sont renumérotés
+  de 15 à 19. Retirer aussi les trois scénarios Verifier France Identité de
+  Core et HAIP, y compris Bridge / Code Confiance, et renuméroter le catalogue.
+
+## Unreleased — Verifier portrait preview (2026-12-13)
+
+- Display disclosed portraits in the Verifier polling result and same-browser
+  confirmation page, including nested mdoc and SD-JWT claims. Show original format,
+  dimensions and byte size; convert JPEG 2000 to PNG for the browser.
+- Share the bounded raster decoder with OIDC demos. Keep complete API JSON intact;
+  portrait previews require the original browser and successful Hub result release.
+
 ## Unreleased — OIDC portrait preview (2026-12-13)
 
 - Display validated identity portrait/picture claims as raster images, with original

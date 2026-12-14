@@ -28,6 +28,8 @@ from flask import (
     url_for,
 )
 
+from sandbox_images import present_identity_images
+
 from sandbox_common import (
     SandboxSettings,
     api_headers,
@@ -60,14 +62,6 @@ USE_CASES = (
         "verifier": "core-verifier",
         "presentation_configuration_id": "pid-sd-jwt",
     },
-    # Verifier CORE #3
-    {
-        "name": "France Identité PID mdoc",
-        "profile": "core",
-        "description": "Verify the observed birth_place text encoding; provision the dedicated configuration first.",
-        "verifier": "core-verifier",
-        "presentation_configuration_id": "france-identite-pid-mdoc",
-    },
     # Verifier HAIP #1
     {
         "name": "Proof of residence",
@@ -85,14 +79,6 @@ USE_CASES = (
         "presentation_configuration_id": "pid-sd-jwt",
     },
     # Verifier HAIP #3
-    {
-        "name": "France Identité PID mdoc",
-        "profile": "haip",
-        "description": "Verify the observed France Identité birth_place text encoding. Provision france-identite-pid-mdoc on this Verifier first.",
-        "verifier": "haip-verifier-2",
-        "presentation_configuration_id": "france-identite-pid-mdoc",
-    },
-    # Verifier HAIP #4
     {
         "name": "Document signature",
         "profile": "haip",
@@ -132,7 +118,7 @@ USE_CASES = (
         "verifier": "verifier-4",
         "presentation_configuration_id": "eudi-pid-mdoc",
     },
-    # Verifier CORE #4
+    # Verifier CORE #3
     {
         "name": "Age verification",
         "profile": "core",
@@ -140,7 +126,7 @@ USE_CASES = (
         "verifier": "age-verifier",
         "presentation_configuration_id": "age-verification",
     },
-    # Verifier CORE #5
+    # Verifier CORE #4
     {
         "name": "Driving licence (mDL)",
         "profile": "core",
@@ -148,7 +134,7 @@ USE_CASES = (
         "verifier": "core-verifier",
         "presentation_configuration_id": "driving-licence",
     },
-    # Verifier CORE #6
+    # Verifier CORE #5
     {
         "name": "Greek PID SD-JWT",
         "profile": "core",
@@ -156,7 +142,7 @@ USE_CASES = (
         "verifier": "core-verifier",
         "presentation_configuration_id": "greek-pid-sd-jwt",
     },
-    # Verifier HAIP #5
+    # Verifier HAIP #4
     {
         "name": "Driving licence (mDL)",
         "profile": "haip",
@@ -164,35 +150,31 @@ USE_CASES = (
         "verifier": "haip-verifier-2",
         "presentation_configuration_id": "driving-licence",
     },
-    # Verifier CORE #7 — appended; existing test numbers are preserved.
+    # Verifier CORE #6
     {"name": "EU PID mdoc — Rulebook actuel", "profile": "core",
      "description": "Verify structured place_of_birth using the current EU PID encoding.",
      "verifier": "core-verifier", "presentation_configuration_id": "eu-pid-mdoc"},
-    # Verifier HAIP #6 — appended; existing test numbers are preserved.
+    # Verifier HAIP #5
     {"name": "EU PID mdoc — Rulebook actuel", "profile": "haip",
      "description": "Verify structured place_of_birth using the current EU PID encoding.",
      "verifier": "haip-verifier-2", "presentation_configuration_id": "eu-pid-mdoc"},
-    # Verifier HAIP #7 — both credentials are required in one session.
+    # Verifier HAIP #6 — both credentials are required in one session.
     {"name": "EU PID mdoc + driving licence (mDL)", "profile": "haip",
      "description": "Present both an EU PID mdoc and an ISO mDL; both documents are required.",
      "verifier": "haip-verifier-2", "presentation_configuration_id": "pid-mdoc-and-mdl"},
-    # Verifier HAIP #8 — both SD-JWT credentials are required.
+    # Verifier HAIP #7 — both SD-JWT credentials are required.
     {"name": "PID + proof of residence (SD-JWT)", "profile": "haip",
      "description": "Present both a PID and a proof of residence SD-JWT; both documents are required.",
      "verifier": "haip-verifier-2", "presentation_configuration_id": "pid-sd-jwt-and-proof-of-residence"},
-    # Verifier HAIP #9 — use the existing bridge Verifier and its exact snapshot.
-    {"name": "France Identité PID mdoc — Bridge / Code Confiance", "profile": "haip",
-     "description": "Use the same Verifier and presentation configuration as the Code Confiance bridge login. Tests Wallet verification only; the OIDC bridge and WordPress callback are not exercised.",
-     "verifier": "haip-bridge-verifier", "presentation_configuration_id": "bridge-france-identite-pid-mdoc"},
     # Verifier DIIP V5 #1 — non-qualified employee EAA, no PID/QES claim.
     {"name": "Employee badge EAA", "profile": "diip_v5",
      "description": "Verify the fictitious employee badge SD-JWT with did:web Issuer and did:jwk holder binding. DIIP subset, not full conformance.",
      "verifier": "diip-employee-verifier", "presentation_configuration_id": "employee-sd-jwt"},
-    # Verifier HAIP #10 — no selectively disclosable attributes requested.
+    # Verifier HAIP #8 — no selectively disclosable attributes requested.
     {"name": "PID mdoc — no attributes requested", "profile": "haip",
      "description": "Verify PID authenticity and holder binding without requesting identity attributes. Technical document metadata remains visible.",
      "verifier": "haip-pid-no-claims", "presentation_configuration_id": "pid-mdoc-no-claims"},
-    # Verifier HAIP #11 — BCDiploma SD-JWT on the existing HAIP Verifier 2.
+    # Verifier HAIP #9 — BCDiploma SD-JWT on the existing HAIP Verifier 2.
     {"name": "BCdiploma · Degree completion (SD-JWT)", "profile": "haip",
      "description": "Present the BCdiploma pilot SD-JWT degree: holder names, degree title, academic year and awarding institution. Fictitious test credentials have no legal value.",
      "verifier": "haip-verifier-2", "presentation_configuration_id": "bcdiploma-degree-sd-jwt"},
@@ -391,12 +373,21 @@ PRESENTATION_HTML = """
 <h1>{{ use_case.name }}</h1><div class="card"><div id="status" class="status pending">Waiting for the Wallet…</div><p id="message">{% if application_return %}Open the Wallet on this device and return in this browser to confirm the result.{% elif smartphone %}Open the request in your mobile wallet.{% else %}Scan the QR code with the mobile wallet.{% endif %}</p></div>
 <div id="qr-card" class="card qr">{% if smartphone %}<a id="wallet-deep-link" class="wallet-button" href="{{ qr_code_content }}">Open in Wallet</a>{% else %}<img src="{{ qr_image }}" alt="OIDC4VP Wallet invocation QR code">{% endif %}</div>
 <div class="card"><strong>Presentation ID</strong><pre>{{ presentation_id }}</pre><strong>Verifier</strong><pre>{{ use_case.verifier }}</pre><strong>Configuration</strong><pre>{{ use_case.presentation_configuration_id }}</pre><details><summary>QR code content</summary><pre>{{ qr_code_content }}</pre></details><details class="protocol-json"><summary>Authorization Request (JSON)</summary><pre id="authorization-request-json">{{ authorization_request_json }}</pre></details>{% if transaction_data_json %}<details class="protocol-json"><summary>Transaction data (decoded)</summary><pre id="transaction-data-json">{{ transaction_data_json }}</pre></details>{% endif %}</div>
-<div id="mdoc-portraits" class="card" hidden><h2>Disclosed mdoc portraits</h2></div>
 <div class="card"><h2>Credential validation details — SD-JWT / mdoc</h2><pre id="mdoc-details">Waiting for a verified presentation.</pre><p>Certificate chain summaries when supplied, credential validity, algorithms, disclosed element counts and trust policy. SD-JWT timestamps are Unix seconds; a received chain summary does not establish path validation. Certificate revocation is not checked.</p></div>
-<div class="card"><h2>Data received and verified</h2><pre id="verified-data">Waiting for a valid presentation.</pre></div>
+<div class="card"><h2>Data received and verified</h2><section id="verification-portraits" hidden><h3>Disclosed portraits</h3><div id="portrait-images"></div><p id="portrait-message" role="status"></p></section><pre id="verified-data">Waiting for a valid presentation.</pre></div>
+<script src="{{ url_for('static', filename='js/verifier-portraits.js') }}?v=20261213"></script>
 <div class="card"><details open><summary>Complete polling response</summary><pre id="polling-response">Waiting for the first response.</pre></details><p><a href="{{ url_for('.index') }}">New test</a></p></div>
-<script>{% if auto_open_wallet %}window.location.href = document.getElementById("wallet-deep-link").href;{% endif %}function showMdocPortraits(credentials){const container=document.getElementById("mdoc-portraits");for(const [query,items] of Object.entries(credentials||{})){for(const item of items){if(item.format!=="mso_mdoc")continue;for(const [namespace,claims] of Object.entries(item.claims||{})){const portrait=claims.portrait;if(typeof portrait!=="string")continue;const encoded=portrait.replace(/-/g,"+").replace(/_/g,"/");const type=encoded.startsWith("/9j/")?"image/jpeg":encoded.startsWith("iVBORw0KGgo")?"image/png":null;if(!type)continue;const caption=document.createElement("p");caption.textContent=query+" · "+namespace+" · portrait";const image=document.createElement("img");image.alt="Verified disclosed portrait";image.style.maxWidth="240px";image.style.maxHeight="300px";image.src="data:"+type+";base64,"+encoded+"=".repeat((4-encoded.length%4)%4);container.append(caption,image);container.hidden=false}}}}const statusUrl={{ status_url|tojson }};let stopped=false;async function poll(){if(stopped)return;try{const response=await fetch(statusUrl,{headers:{Accept:"application/json"}});const payload=await response.json();document.getElementById("polling-response").textContent=JSON.stringify(payload,null,2);const status=payload.status||"pending";const statusEl=document.getElementById("status");if(["response_received","completed","failed"].includes(status)){document.getElementById("qr-card").hidden=true}if(payload.continuation_status==="pending"){statusEl.textContent="Waiting for Wallet browser return";document.getElementById("message").textContent="Return in the original browser to confirm this presentation."}else if(payload.continuation_status==="expired"){stopped=true;statusEl.textContent="Wallet return expired"}else if(status==="completed"){stopped=true;statusEl.className="status success";statusEl.textContent="✓ Presentation verified";const warnings=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.flatMap(item=>(item.verification?.warnings||[]).map(w=>query+": "+w.message)));if(warnings.length){statusEl.className="status warning";statusEl.textContent="Presentation accepted with warning";document.getElementById("message").textContent=warnings.join("; ")}else{document.getElementById("message").textContent="All protocol and credential checks succeeded.";}document.getElementById("verified-data").textContent=JSON.stringify({credentials:payload.credentials,verification:payload.verification},null,2);showMdocPortraits(payload.credentials);const mdocs=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.map(item=>({query,format:item.format,vct:item.vct,doctype:item.doctype,issuer:item.issuer,verification:item.verification,sd_jwt:item.sd_jwt,mdoc:item.mdoc})));document.getElementById("mdoc-details").textContent=mdocs.length?JSON.stringify(mdocs,null,2):"No credential diagnostics in this presentation."}else if(status==="failed"||status==="expired"){stopped=true;statusEl.className="status failure";statusEl.textContent="✗ "+status;document.getElementById("message").textContent=(payload.error&&payload.error.description)||payload.error_description||"Presentation failed."}else{statusEl.textContent=status}}catch(error){document.getElementById("message").textContent="Status check failed: "+error}if(!stopped)setTimeout(poll,1500)}poll();</script></body></html>
+<script>{% if auto_open_wallet %}window.location.href = document.getElementById("wallet-deep-link").href;{% endif %}const statusUrl={{ status_url|tojson }};const portraitsUrl={{ portraits_url|tojson }};let stopped=false;async function poll(){if(stopped)return;try{const response=await fetch(statusUrl,{headers:{Accept:"application/json"}});const payload=await response.json();document.getElementById("polling-response").textContent=JSON.stringify(payload,null,2);const status=payload.status||"pending";const statusEl=document.getElementById("status");if(["response_received","completed","failed"].includes(status)){document.getElementById("qr-card").hidden=true}if(payload.continuation_status==="pending"){statusEl.textContent="Waiting for Wallet browser return";document.getElementById("message").textContent="Return in the original browser to confirm this presentation."}else if(payload.continuation_status==="expired"){stopped=true;statusEl.textContent="Wallet return expired"}else if(status==="completed"){stopped=true;statusEl.className="status success";statusEl.textContent="✓ Presentation verified";const warnings=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.flatMap(item=>(item.verification?.warnings||[]).map(w=>query+": "+w.message)));if(warnings.length){statusEl.className="status warning";statusEl.textContent="Presentation accepted with warning";document.getElementById("message").textContent=warnings.join("; ")}else{document.getElementById("message").textContent="All protocol and credential checks succeeded.";}document.getElementById("verified-data").textContent=JSON.stringify({credentials:payload.credentials,verification:payload.verification},null,2);showVerificationPortraits(portraitsUrl);const mdocs=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.map(item=>({query,format:item.format,vct:item.vct,doctype:item.doctype,issuer:item.issuer,verification:item.verification,sd_jwt:item.sd_jwt,mdoc:item.mdoc})));document.getElementById("mdoc-details").textContent=mdocs.length?JSON.stringify(mdocs,null,2):"No credential diagnostics in this presentation."}else if(status==="failed"||status==="expired"){stopped=true;statusEl.className="status failure";statusEl.textContent="✗ "+status;document.getElementById("message").textContent=(payload.error&&payload.error.description)||payload.error_description||"Presentation failed."}else{statusEl.textContent=status}}catch(error){document.getElementById("message").textContent="Status check failed: "+error}if(!stopped)setTimeout(poll,1500)}poll();</script></body></html>
 """
+
+
+def verified_portraits(result):
+    """Preview only successfully verified claims released by the Hub result gate."""
+    if (not isinstance(result, dict) or result.get("status") != "completed"
+            or result.get("continuation_status") in {"pending", "expired"}):
+        return []
+    _, _, portraits = present_identity_images(result.get("credentials", {}), {})
+    return portraits
 
 
 def create_verifier_blueprint(
@@ -554,6 +545,7 @@ def create_verifier_blueprint(
             auto_open_wallet=smartphone and request.form.get("open_wallet") == "1",
             home_url=sandbox_home_url(),
             status_url=url_for(".presentation_status", presentation_id=presentation_id),
+            portraits_url=url_for(".presentation_portraits", presentation_id=presentation_id),
             authorization_request_json=authorization_request_json,
             transaction_data_json=_decoded_transaction_data_json(authorization_request_json),
             application_return=bool(callback_id),
@@ -578,6 +570,17 @@ def create_verifier_blueprint(
         result.headers["Cache-Control"] = "no-store"
         return result, response.status_code
 
+    @blueprint.get("/portraits/<presentation_id>")
+    def presentation_portraits(presentation_id: str):
+        # Reuse the status route's browser ownership and Hub result access checks.
+        response, status = presentation_status(presentation_id)
+        if status != 200:
+            response.headers["Cache-Control"] = "no-store"
+            return response, status
+        result = jsonify(portraits=verified_portraits(response.get_json()))
+        result.headers["Cache-Control"] = "no-store"
+        return result
+
     @blueprint.get("/callback/<callback_id>")
     def wallet_callback(callback_id: str):
         pending = dict(session.get("presentation_returns", {}))
@@ -597,9 +600,19 @@ def create_verifier_blueprint(
         if response.status_code == 200:
             pending.pop(callback_id, None)
             session["presentation_returns"] = pending
+        body = response_json_or_text(response)
         html = render_template_string(
-            '<h1>Wallet return confirmation</h1><pre>{{ result }}</pre><a href="{{ home }}">Home</a>',
-            result=pretty_json(response_json_or_text(response)),
+            '<h1>Wallet return confirmation</h1><pre>{{ result }}</pre>'
+            '{% for portrait in portraits %}<figure><img src="{{ portrait.src }}" '
+            'alt="Verified disclosed portrait" style="max-width:240px;max-height:320px" '
+            'width="{{ portrait.width }}" height="{{ portrait.height }}">'
+            '<figcaption>{{ portrait.claim }} · Format: {{ portrait.format }} ({{ portrait.mime }})'
+            ' · Dimensions: {{ portrait.width }} × {{ portrait.height }} pixels'
+            ' · Original image size: {{ portrait.bytes }} bytes'
+            '{% if portrait.converted %} · Browser preview converted to PNG.{% endif %}'
+            '</figcaption></figure>{% endfor %}<a href="{{ home }}">Home</a>',
+            result=pretty_json(body),
+            portraits=verified_portraits(body) if response.status_code == 200 else [],
             home=sandbox_home_url(),
         )
         return (

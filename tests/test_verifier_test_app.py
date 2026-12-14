@@ -50,7 +50,7 @@ def test_verifier_menu_displays_an_error_once_and_removes_it_from_the_url():
     assert "currentUrl.searchParams.delete('error')" in page
 
 
-def test_haip_combined_mdoc_case_is_number_seven_and_uses_http_api(monkeypatch):
+def test_haip_combined_mdoc_case_is_number_six_and_uses_http_api(monkeypatch):
     captured = {}
 
     def post(url, **kwargs):
@@ -61,7 +61,7 @@ def test_haip_combined_mdoc_case_is_number_seven_and_uses_http_api(monkeypatch):
 
     monkeypatch.setattr(test_app.requests, "post", post)
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    page = client.get("/haip/7")
+    page = client.get("/haip/6")
     assert page.status_code == 200
     assert b"pid-mdoc-and-mdl" in page.data
     case = next(c for c in test_app.USE_CASES
@@ -75,7 +75,7 @@ def test_haip_combined_mdoc_case_is_number_seven_and_uses_http_api(monkeypatch):
     }
 
 
-def test_haip_combined_sd_jwt_case_is_number_eight_and_uses_http_api(monkeypatch):
+def test_haip_combined_sd_jwt_case_is_number_seven_and_uses_http_api(monkeypatch):
     captured = {}
 
     def post(url, **kwargs):
@@ -86,7 +86,7 @@ def test_haip_combined_sd_jwt_case_is_number_eight_and_uses_http_api(monkeypatch
 
     monkeypatch.setattr(test_app.requests, "post", post)
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    page = client.get("/haip/8")
+    page = client.get("/haip/7")
     assert page.status_code == 200
     assert b"pid-sd-jwt-and-proof-of-residence" in page.data
     case = next(c for c in test_app.USE_CASES
@@ -100,51 +100,15 @@ def test_haip_combined_sd_jwt_case_is_number_eight_and_uses_http_api(monkeypatch
     }
 
 
-@pytest.mark.parametrize("api_status", [201, 403])
-def test_bridge_case_is_number_nine_and_preserves_api_ownership(monkeypatch, api_status):
-    captured = []
-
-    def post(url, **kwargs):
-        captured.append((url, kwargs))
-        body = ({"presentation_id": "bridge-test", "qr_code_content": "openid4vp://test"}
-                if api_status == 201 else {"error": "forbidden"})
-        return SimpleNamespace(status_code=api_status, json=lambda: body)
-
-    monkeypatch.setattr(test_app.requests, "post", post)
-    monkeypatch.setattr(test_app, "_load_authorization_request_json", lambda *args: "{}")
-    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    page = client.get("/haip/9")
-    assert page.status_code == 200
-    assert b"haip-bridge-verifier" in page.data
-    assert b"bridge-france-identite-pid-mdoc" in page.data
-    case_id = re.search(rb'name="use_case" value="(\d+)"', page.data)[1].decode()
-    response = client.post("/start", data={"use_case": case_id})
-    assert len(captured) == 1
-    url, kwargs = captured[0]
-    assert url == "http://hub.example/api/v1/presentations"
-    assert kwargs["headers"]["X-API-Key"] == TEST_SETTINGS.api_key
-    assert kwargs["json"] == {
-        "verifier": "haip-bridge-verifier",
-        "presentation_configuration_id": "bridge-france-identite-pid-mdoc",
-        "expires_in": 300,
-    }
-    assert response.status_code == (200 if api_status == 201 else 302)
-    if api_status == 403:
-        assert "forbidden" in client.get(response.location).get_data(as_text=True)
-
-
-@pytest.mark.parametrize('profile,eu_number', [('core', 7), ('haip', 6)])
-def test_both_pid_mdoc_encodings_are_visible_in_each_profile(profile, eu_number):
+@pytest.mark.parametrize('profile,eu_number', [('core', 6), ('haip', 5)])
+def test_eu_pid_mdoc_remains_without_france_identite(profile, eu_number):
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
     menu = client.get('/').get_data(as_text=True)
-    panel = re.search(r'<section[^>]*id="verifier-panel-' + profile + r'".*?</section>',
-                      menu, flags=re.DOTALL).group()
-    assert 'France Identité PID mdoc' in panel
-    assert 'EU PID mdoc — Rulebook actuel' in panel
-    for number, configuration in [(3, 'france-identite-pid-mdoc'), (eu_number, 'eu-pid-mdoc')]:
-        response = client.get(f'/{profile}/{number}')
-        assert response.status_code == 200
-        assert configuration in response.get_data(as_text=True)
+    assert 'France Identité' not in menu
+    assert 'france-identite' not in menu
+    response = client.get(f'/{profile}/{eu_number}')
+    assert response.status_code == 200
+    assert b'eu-pid-mdoc' in response.data
 
 
 def test_verifier_menu_groups_use_cases_into_four_visible_profile_tabs():
@@ -652,7 +616,7 @@ def test_greek_pid_presentation_sends_core_configuration(monkeypatch):
         })
     monkeypatch.setattr(test_app.requests, 'post', fake_post)
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    response = client.get('/core/6')
+    response = client.get('/core/5')
     assert response.status_code == 200
     assert b'Greek PID SD-JWT' in response.data
     case = next(item for item in test_app.USE_CASES
@@ -715,7 +679,7 @@ def test_no_claims_haip_card_uses_dedicated_verifier(monkeypatch):
     monkeypatch.setattr(test_app.requests, 'post', post)
     monkeypatch.setattr(test_app, '_load_authorization_request_json', lambda *args: '{}')
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    page = client.get('/haip/10')
+    page = client.get('/haip/8')
     assert page.status_code == 200
     assert b'pid-mdoc-no-claims' in page.data
     case_id = re.search(rb'name="use_case" value="(\d+)"', page.data)[1].decode()
@@ -726,7 +690,7 @@ def test_no_claims_haip_card_uses_dedicated_verifier(monkeypatch):
 
 
 @pytest.mark.parametrize("api_status", [201, 403])
-def test_bcdiploma_is_haip_eleven_using_existing_verifier_two(monkeypatch, api_status):
+def test_bcdiploma_is_haip_nine_using_existing_verifier_two(monkeypatch, api_status):
     captured = []
 
     def post(url, **kwargs):
@@ -738,7 +702,7 @@ def test_bcdiploma_is_haip_eleven_using_existing_verifier_two(monkeypatch, api_s
     monkeypatch.setattr(test_app.requests, "post", post)
     monkeypatch.setattr(test_app, "_load_authorization_request_json", lambda *args: "{}")
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    page = client.get("/haip/11")
+    page = client.get("/haip/9")
     assert page.status_code == 200
     assert b"BCdiploma" in page.data
     assert b"bcdiploma-degree-sd-jwt" in page.data
@@ -756,6 +720,115 @@ def test_bcdiploma_is_haip_eleven_using_existing_verifier_two(monkeypatch, api_s
     assert response.status_code == (200 if api_status == 201 else 302)
     if api_status == 403:
         assert "forbidden" in client.get(response.location).get_data(as_text=True)
-    # Appending the scenario preserves the previous HAIP test numbers.
-    assert b"bridge-france-identite-pid-mdoc" in client.get("/haip/9").data
-    assert b"pid-mdoc-no-claims" in client.get("/haip/10").data
+    assert b"pid-mdoc-no-claims" in client.get("/haip/8").data
+
+
+def portrait_result(format='PNG', kind='mso_mdoc'):
+    from io import BytesIO
+    from PIL import Image
+    output = BytesIO()
+    Image.new('RGB', (40, 60), (50, 90, 130)).save(output, format=format)
+    raw = output.getvalue()
+    value = base64.urlsafe_b64encode(raw).decode().rstrip('=')
+    claims = ({'org.iso.18013.5.1': {'portrait': value}} if kind == 'mso_mdoc'
+              else {'picture': 'data:image/jpeg;base64,' + value})
+    return raw, {'status': 'completed', 'credentials': {'pid': [{'format': kind, 'claims': claims}]}}
+
+
+@pytest.mark.parametrize('format', ['PNG', 'JPEG', 'JPEG2000', 'WEBP'])
+@pytest.mark.parametrize('kind', ['mso_mdoc', 'dc+sd-jwt'])
+def test_verifier_portrait_preview_formats_and_metadata(monkeypatch, format, kind):
+    from io import BytesIO
+    from PIL import Image
+    raw, payload = portrait_result(format, kind)
+    calls = []
+    def get(url, **kwargs):
+        calls.append((url, kwargs))
+        return SimpleNamespace(status_code=200, json=lambda: payload)
+    monkeypatch.setattr(test_app.requests, 'get', get)
+    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
+    with client.session_transaction() as browser:
+        browser['presentation_access'] = ['portrait-session']
+    response = client.get('/portraits/portrait-session')
+    assert response.status_code == 200
+    assert response.headers['Cache-Control'] == 'no-store'
+    portrait = response.get_json()['portraits'][0]
+    assert portrait['format'] == format
+    assert (portrait['width'], portrait['height'], portrait['bytes']) == (40, 60, len(raw))
+    assert portrait['converted'] == (format == 'JPEG2000')
+    with Image.open(BytesIO(base64.b64decode(portrait['src'].split(',', 1)[1]))) as image:
+        assert image.size == (40, 60)
+        assert image.format == ('PNG' if format == 'JPEG2000' else format)
+    assert calls[0][0] == 'http://hub.example/api/v1/presentations/portrait-session'
+    assert calls[0][1]['headers']['X-API-Key'] == TEST_SETTINGS.api_key
+    # The ordinary API polling JSON is preserved, including the original image string.
+    assert client.get('/status/portrait-session').get_json() == payload
+    assert TEST_SETTINGS.api_key not in response.text
+
+
+def test_verifier_portrait_requires_original_browser(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('No Hub call allowed without browser ownership')
+    monkeypatch.setattr(test_app.requests, 'get', forbidden)
+    response = test_app.create_verifier_app(TEST_SETTINGS).test_client().get('/portraits/other-session')
+    assert response.status_code == 403
+    assert response.headers['Cache-Control'] == 'no-store'
+
+
+@pytest.mark.parametrize('status,continuation', [('pending', None), ('failed', None),
+    ('expired', None), ('completed', 'pending'), ('completed', 'expired')])
+def test_verifier_portrait_is_hidden_until_success_and_confirmation(monkeypatch, status, continuation):
+    _, payload = portrait_result()
+    payload.update(status=status, continuation_status=continuation)
+    monkeypatch.setattr(test_app.requests, 'get', lambda *args, **kwargs:
+                        SimpleNamespace(status_code=200, json=lambda: payload))
+    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
+    with client.session_transaction() as browser:
+        browser['presentation_access'] = ['portrait-session']
+    response = client.get('/portraits/portrait-session')
+    assert response.status_code == 200
+    assert response.get_json() == {'portraits': []}
+
+
+@pytest.mark.parametrize('status', [403, 404, 502])
+def test_verifier_portrait_preserves_hub_error(monkeypatch, status):
+    monkeypatch.setattr(test_app.requests, 'get', lambda *args, **kwargs:
+                        SimpleNamespace(status_code=status, json=lambda: {'error': 'unavailable'}))
+    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
+    with client.session_transaction() as browser:
+        browser['presentation_access'] = ['portrait-session']
+    response = client.get('/portraits/portrait-session')
+    assert response.status_code == status
+    assert response.headers['Cache-Control'] == 'no-store'
+    assert 'portraits' not in response.get_json()
+
+
+def test_verifier_portrait_does_not_fetch_remote_picture(monkeypatch):
+    calls = []
+    def get(url, **kwargs):
+        calls.append(url)
+        return SimpleNamespace(status_code=200, json=lambda: {'status': 'completed',
+            'credentials': {'pid': [{'claims': {'picture': 'https://other.example/portrait.svg'}}]}})
+    monkeypatch.setattr(test_app.requests, 'get', get)
+    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
+    with client.session_transaction() as browser:
+        browser['presentation_access'] = ['portrait-session']
+    assert client.get('/portraits/portrait-session').get_json() == {'portraits': []}
+    assert calls == ['http://hub.example/api/v1/presentations/portrait-session']
+
+
+def test_verifier_confirmation_displays_portrait_and_preserves_api_json(monkeypatch):
+    raw, payload = portrait_result('JPEG2000')
+    monkeypatch.setattr(test_app.requests, 'post', lambda *args, **kwargs:
+                        SimpleNamespace(status_code=200, json=lambda: payload))
+    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
+    with client.session_transaction() as browser:
+        browser['presentation_returns'] = {'test-return': 'portrait-session'}
+    response = client.get('/callback/test-return?response_code=test-only')
+    assert response.status_code == 200
+    assert 'data:image/png;base64,' in response.text
+    assert 'Format: JPEG2000' in response.text
+    assert '40 × 60 pixels' in response.text
+    assert f'Original image size: {len(raw)} bytes' in response.text
+    assert 'Browser preview converted to PNG.' in response.text
+    assert response.headers['Cache-Control'] == 'no-store'

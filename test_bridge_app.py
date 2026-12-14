@@ -1,8 +1,6 @@
 """External OIDC relying party for the sandbox. No Hub or bridge runtime imports."""
 
 import base64
-import binascii
-from io import BytesIO
 import hashlib
 import hmac
 import json
@@ -18,7 +16,7 @@ from urllib.parse import urlencode, urlsplit, urlunsplit
 from flask import Blueprint, abort, current_app, g, jsonify, make_response, redirect, render_template_string, request, send_from_directory
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 import requests
-from PIL import Image, UnidentifiedImageError
+from sandbox_images import present_identity_images
 
 SCENARIOS = {
     'pid': dict(path='/bridge', key='oidc_bridge', title='Identity verification', description='Sign in and share the authorized attributes from your current PID presentation.',
@@ -83,63 +81,6 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 POPUP_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wallet verification complete</title><script src="{{ base_path }}/assets/bridge-demos.js" defer></script></head><body>""" + NAVIGATION + """
 <p>Verification finished. Return to the application to view the validated result.</p><div data-wallet-complete data-flow="{{ flow }}" data-result="{{ result_id }}"></div>
 <a href="{{ base_path }}/result/{{ result_id }}">View result here</a></body></html>"""
-
-
-def present_identity_images(info, claims):
-    """Build local raster previews only after OIDC validation, without fetching URLs."""
-    portraits = []
-    seen = {}
-
-    def image_value(value, path):
-        if not isinstance(value, str) or len(value) > 12_000_000:
-            return '[Image preview unavailable: unsupported or oversized value]'
-        encoded = value
-        if value.startswith('data:'):
-            header, separator, encoded = value.partition(',')
-            if not separator or not header.lower().endswith(';base64'):
-                return '[Image preview unavailable: expected base64 raster image]'
-        try:
-            raw = base64.b64decode(encoded + '=' * (-len(encoded) % 4), altchars=b'-_', validate=True)
-            if not raw or len(raw) > 8_000_000:
-                raise ValueError('Image size limit')
-            digest = hashlib.sha256(raw).hexdigest()
-            if digest in seen:
-                return seen[digest]
-            with Image.open(BytesIO(raw)) as image:
-                mime = {'PNG': 'image/png', 'JPEG': 'image/jpeg',
-                        'JPEG2000': 'image/jp2', 'WEBP': 'image/webp'}.get(image.format)
-                if not mime or image.width * image.height > 16_000_000:
-                    raise ValueError('Unsupported raster format or dimensions')
-                image.verify()
-                image_format, width, height = image.format, image.width, image.height
-            converted = image_format == 'JPEG2000'
-            preview = raw
-            if converted:
-                with Image.open(BytesIO(raw)) as image:
-                    output = BytesIO()
-                    image.convert('RGB').save(output, format='PNG')
-                    preview = output.getvalue()
-            portraits.append({'claim': path, 'format': image_format, 'mime': mime,
-                              'width': width, 'height': height, 'bytes': len(raw),
-                              'converted': converted,
-                              'src': 'data:' + ('image/png' if converted else mime) + ';base64,'
-                                     + base64.b64encode(preview).decode('ascii')})
-            description = f'[Image: {image_format}, {width} × {height} pixels, {len(raw)} bytes]'
-            seen[digest] = description
-            return description
-        except (ValueError, binascii.Error, OSError, UnidentifiedImageError, Image.DecompressionBombError):
-            return '[Image preview unavailable: invalid or unsupported raster image]'
-
-    def visit(value, path=''):
-        if isinstance(value, dict):
-            return {key: image_value(item, f'{path}.{key}'.lstrip('.'))
-                    if key.lower() in {'portrait', 'picture'} else visit(item, f'{path}.{key}'.lstrip('.'))
-                    for key, item in value.items()}
-        if isinstance(value, list):
-            return [visit(item, f'{path}[{index}]') for index, item in enumerate(value)]
-        return value
-
-    return visit(info), visit(claims), portraits
 
 
 def read_configuration(settings, key="oidc_bridge"):

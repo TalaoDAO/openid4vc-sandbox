@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SANDBOX_ROOT = ROOT
 SANDBOX_FILES = (
-    "sandbox.py", "sandbox_common.py", "sandbox_deferred.py",
+    "sandbox.py", "sandbox_common.py", "sandbox_deferred.py", "sandbox_images.py",
     "test_issuer_app.py", "test_verifier_app.py", "test_bridge_app.py",
 )
 

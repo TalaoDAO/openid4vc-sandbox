@@ -42,14 +42,14 @@ uses real resources and quotas on the configured Hub.
 
 ## BCdiploma degree verification
 
-Verifier HAIP **#11** presents a BCdiploma degree completion SD-JWT to the existing
+Verifier HAIP **#9** presents a BCdiploma degree completion SD-JWT to the existing
 `haip-verifier-2`, using `bcdiploma-degree-sd-jwt`. Provision this configuration
 through the Hub's `scripts/install_bcdiploma_presentation.py` before starting.
 The editable template requests the five mandatory degree attributes and requires
-cryptographic holder binding. Existing Issuer HAIP #18 supplies the fictitious
+cryptographic holder binding. Existing Issuer HAIP #17 supplies the fictitious
 SD-JWT attestation; grade and ECTS credits are not required for presentation.
 No new Verifier, Issuer, API key or trust exception is created by this sandbox.
-The original HAIP #1–#10 keep their numbers. No complete Wallet journey is claimed.
+No complete Wallet journey is claimed.
 
 ## Validation
 
@@ -95,3 +95,9 @@ preview. Technical details replace encoded image strings with these characterist
 Remote image URLs are not fetched. Preview limits: 8 MB decoded, 16 million pixels;
 invalid or unsupported images show a placeholder without failing a valid login.
 Age and pseudonymous demos retain their existing restrictions on identity claims.
+
+The Verifier result also displays disclosed portraits from mdoc and SD-JWT claims,
+including JPEG 2000, with the same format, dimensions and original byte size.
+The complete API JSON is unchanged. Polling loads a separate preview from a
+browser-bound sandbox route, which rechecks the Hub result before decoding; the
+same-browser confirmation page shows previews after successful result release.

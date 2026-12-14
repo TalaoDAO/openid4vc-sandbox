@@ -928,23 +928,7 @@ ISSUERS += (
     },
 )
 
-# Append compatibility demos; never renumber existing scenarios.
-FRANCE_IDENTITE_MDOC_CLAIMS = {
-    "family_name": "Doe", "given_name": "Jane", "birth_date": "1990-01-01",
-    "birth_place": "DEMO CITY", "portrait": GR_PID["portrait"],
-    "issuing_authority": "Web3 Digital Wallet Sandbox",
-    "issuing_country": "FR",
-}
-ISSUERS += tuple({
-    "name": "France Identité PID mdoc — compatibilité · Pre-Authorized Code",
-    "slug": profile + "-france-identite-pid-mdoc", "profile": profile,
-    "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
-    "initiation_mode": "issuer_initiated", "selection_id": profile + "-france-identite-pid-mdoc",
-    "description": "Fictitious encoding demo with textual birth_place; not an official France Identité PID. Provision the dedicated Issuer first.",
-    "credentials": [{"credential_configuration_id": "france_identite_pid_mdoc", "claims": copy.deepcopy(FRANCE_IDENTITE_MDOC_CLAIMS)}],
-} for profile in ("core", "haip"))
-
-# HAIP #16: append so all existing test numbers keep their original meaning.
+# HAIP #15: Employee Badge after PID verification.
 ISSUERS += ({
     "name": "Employee Badge after PID verification",
     "slug": "haip-employee-issuer",
@@ -1024,7 +1008,7 @@ SPECIAL_ISSUER_SCENARIOS = (
 )
 
 
-# HAIP #17: expose the historical PoR-after-PID demo without renumbering.
+# HAIP #16: expose the historical PoR-after-PID demo.
 ISSUERS += tuple(
     dict(scenario, description=(
         "Present an existing PID SD-JWT, then receive a fictitious Proof of Residence. "
@@ -1033,7 +1017,7 @@ ISSUERS += tuple(
     for scenario in SPECIAL_ISSUER_SCENARIOS if scenario["profile"] == "haip"
 )
 
-# HAIP #18/#19: shared fictitious diploma data; no PID or provider account access.
+# HAIP #17/#18: shared fictitious diploma data; no PID or provider account access.
 BCDIPLOMA_DEMO_CLAIMS = {
     "family_name": "Martin", "given_name": "Camille",
     "qualification_title": "Master Informatique — démonstration",

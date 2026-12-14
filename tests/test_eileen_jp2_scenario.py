@@ -39,9 +39,9 @@ def test_eileen_page_and_pre_authorized_payload(monkeypatch):
     settings = SandboxSettings(target="local", hub_api_base_url="http://hub.example", api_key="test-only", secrets_path=Path("absent.json"))
     client = issuer_app.create_issuer_app(settings).test_client()
     haip = [s for s in issuer_app.ISSUERS if s["profile"] == "haip"]
-    assert len(haip) == 20
-    assert client.get("/haip/20").status_code == 200
-    assert b"Eileen Collins" in client.get("/haip/20").data
+    assert len(haip) == 19
+    assert client.get("/haip/19").status_code == 200
+    assert b"Eileen Collins" in client.get("/haip/19").data
     response = client.post("/start", data={"issuer": haip[-1]["selection_id"]})
     assert response.status_code == 200
     assert captured["issuer"] == "haip-pid-issuer-mdoc-single"

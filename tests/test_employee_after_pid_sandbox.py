@@ -39,9 +39,9 @@ def test_card_is_appended_and_existing_employee_tests_are_unchanged(monkeypatch)
     haip = [item for item in sandbox.ISSUERS if item['profile'] == 'haip']
     assert haip[10]['selection_id'] == 'haip-employee-issuer:pre-authorized'
     assert haip[11]['selection_id'] == 'haip-employee-issuer:auth-code'
-    assert haip[15]['selection_id'] == SELECTION
+    assert haip[14]['selection_id'] == SELECTION
     client = sandbox.create_issuer_app(TEST_SETTINGS).test_client()
-    page = client.get('/haip/16')
+    page = client.get('/haip/15')
     assert page.status_code == 200
     assert b'Employee Badge after PID verification' in page.data
     assert SELECTION.encode() in page.data
