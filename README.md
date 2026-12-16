@@ -1,6 +1,6 @@
 # OpenID4VC Sandbox
 
-Independent component version: **0.1.2** (13 December 2026).
+Independent component version: **0.1.3** (16 December 2026).
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
@@ -39,6 +39,31 @@ sandbox configuration and are not derived from HUB_API_BASE_URL.
 `/health` reports configuration and process availability, not end-to-end Hub
 connectivity. Creating an issuance or presentation is an explicit action and
 uses real resources and quotas on the configured Hub.
+
+## BCdiploma enrolment issuance
+
+Issuer HAIP **#20** (`/issuer/haip/20` in the combined sandbox) issues a fictitious
+certificate of enrolment using the existing `haip-bcdiploma-issuer` and
+`attestation_inscription_sd_jwt`. Provision the catalogue and configuration with
+Hub's `scripts/install_bcdiploma_enrollment.py` and its `--attach` option after
+checking the existing BCDiploma Business — test client ID and Issuer association.
+
+The external VCT is `https://eudi.bcdiploma.com/vct/attestation-inscription/v1`;
+its rulebook is `https://eudi.bcdiploma.com/rulebooks/attestation-inscription/v1`.
+The five required synthetic text claims are family_name, given_name,
+programme_title, academic_year and institution_name. Transaction code: `123456`.
+The preview loads the operator-provided Université de Lille background from Hub
+credential metadata; the image is neither generated nor altered by the sandbox.
+This test verifies no actual enrolment, email, PID or source attestation and
+sends no email. The request creates a real test issuance only when started.
+Previous HAIP scenarios 1–19 remain at their existing numbers.
+
+Verifier HAIP **#10** (`/verifier/haip/10`) presents this enrolment credential to
+`haip-verifier-2` using `bcdiploma-enrollment-sd-jwt`. Install this presentation
+with Hub's `scripts/install_bcdiploma_enrollment_presentation.py` first. The DCQL
+query requires the exact enrolment VCT, all five attributes and cryptographic
+holder binding. Existing degree verification remains HAIP #9. Verification uses
+the existing Application API key and browser-bound result routes.
 
 ## BCdiploma degree verification
 

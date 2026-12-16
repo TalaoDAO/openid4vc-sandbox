@@ -178,6 +178,10 @@ USE_CASES = (
     {"name": "BCdiploma · Degree completion (SD-JWT)", "profile": "haip",
      "description": "Present the BCdiploma pilot SD-JWT degree: holder names, degree title, academic year and awarding institution. Fictitious test credentials have no legal value.",
      "verifier": "haip-verifier-2", "presentation_configuration_id": "bcdiploma-degree-sd-jwt"},
+    # Verifier HAIP #10 — exact enrolment VCT, separate from the diploma query.
+    {"name": "BCdiploma · Certificate of enrolment (SD-JWT)", "profile": "haip",
+     "description": "Present the BCdiploma test enrolment attestation: holder names, programme, academic year and institution. Wallet holder binding is required. Fictitious enrolment; no degree or live enrolment verification.",
+     "verifier": "haip-verifier-2", "presentation_configuration_id": "bcdiploma-enrollment-sd-jwt"},
     # Maximum: twenty-three fixed use cases across all profiles.
 )
 

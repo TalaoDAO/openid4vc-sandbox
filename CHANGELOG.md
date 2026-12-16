@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.3 — BCdiploma enrolment (2026-12-16)
+
+- Append Issuer HAIP #20 for certificate of enrolment SD-JWT on the existing
+  haip-bcdiploma-issuer; preserve scenarios 1–19, including Eileen Collins #19.
+- Use five synthetic mandatory claims, pre-authorized code and transaction code
+  123456. Show the supplied Université de Lille card through Hub metadata.
+- Append Verifier HAIP #10 on haip-verifier-2 using bcdiploma-enrollment-sd-jwt;
+  require the exact enrolment VCT, five claims and Wallet holder binding.
+  Preserve degree verification #9 and existing browser-bound result access.
+- No Hub imports, database access, signing keys or new API credentials.
+  No actual enrolment, source attestation, email or PID verification is claimed.
+- 255 Python tests pass with mocked HTTP and synthetic data; no real issuance.
+
 ## Unreleased — retrait des scénarios France Identité (2026-12-14)
 
 - Retirer les deux scénarios de compatibilité PID mdoc France Identité des

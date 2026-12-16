@@ -1079,6 +1079,32 @@ _eileen_scenario["credentials"][0]["claims"] = {
 ISSUERS += (_eileen_scenario,)
 del _eileen_scenario
 
+# HAIP #20: append without renumbering existing scenarios. No source/email verification.
+BCDIPLOMA_ENROLLMENT_DEMO_CLAIMS = {
+    "family_name": "Martin",
+    "given_name": "Camille",
+    "programme_title": "Licence Informatique — démonstration",
+    "academic_year": "2026-2027",
+    "institution_name": "Université de Lille (inscription fictive)",
+}
+ISSUERS += ({
+    "name": "BCDiploma · Certificate of enrolment · Université de Lille",
+    "selection_id": "haip-bcdiploma-issuer:enrollment-pre-authorized",
+    "profile": "haip",
+    "slug": "haip-bcdiploma-issuer",
+    "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+    "initiation_mode": "issuer_initiated",
+    "description": (
+        "Receive a fictitious certificate of enrolment (SD-JWT) with the supplied "
+        "Université de Lille card. External VCT hosted by BCDiploma. "
+        "Test only: no enrolment, email, diploma or PID verification. Transaction code 123456."
+    ),
+    "credentials": [{
+        "credential_configuration_id": "attestation_inscription_sd_jwt",
+        "claims": copy.deepcopy(BCDIPLOMA_ENROLLMENT_DEMO_CLAIMS),
+    }],
+},)
+
 ISSUER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),
     ("haip", "EUDIW light (HAIP)"),

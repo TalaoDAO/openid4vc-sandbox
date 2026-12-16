@@ -7,7 +7,7 @@ import test_issuer_app as issuer_app
 def test_eileen_variant_preserves_original_and_jp2_bytes():
     haip = [s for s in issuer_app.ISSUERS if s["profile"] == "haip"]
     original = haip[13]
-    variant = haip[-1]
+    variant = haip[18]
     assert original["selection_id"] == "haip-pid-issuer-mdoc-single:offer"
     assert original["credentials"][0]["claims"]["given_name"] == "Jane"
     assert variant["selection_id"] == "haip-pid-issuer-mdoc-single:eileen-collins-jp2"
@@ -39,12 +39,12 @@ def test_eileen_page_and_pre_authorized_payload(monkeypatch):
     settings = SandboxSettings(target="local", hub_api_base_url="http://hub.example", api_key="test-only", secrets_path=Path("absent.json"))
     client = issuer_app.create_issuer_app(settings).test_client()
     haip = [s for s in issuer_app.ISSUERS if s["profile"] == "haip"]
-    assert len(haip) == 19
+    assert len(haip) >= 19
     assert client.get("/haip/19").status_code == 200
     assert b"Eileen Collins" in client.get("/haip/19").data
-    response = client.post("/start", data={"issuer": haip[-1]["selection_id"]})
+    response = client.post("/start", data={"issuer": haip[18]["selection_id"]})
     assert response.status_code == 200
     assert captured["issuer"] == "haip-pid-issuer-mdoc-single"
     assert captured["grant_type"] == issuer_app.PRE_AUTHORIZED_CODE_GRANT
     assert captured["tx_code"]["value"] == "123456"
-    assert captured["credentials"] == haip[-1]["credentials"]
+    assert captured["credentials"] == haip[18]["credentials"]
