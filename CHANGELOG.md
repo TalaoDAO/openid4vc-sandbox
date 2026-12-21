@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Move Santa Claus Assistant from Issuer HAIP #21 to Core #16. Keep the existing
+  Wallet Companion Issuer, credential configuration and issuance payload.
+  Previous Core scenarios 1–15 and HAIP scenarios 1–20 retain their numbers.
+
 ## 0.1.4 — Santa Claus Assistant (2026-12-21)
 
 - Append Issuer HAIP #21 using the existing Wallet Companion Issuer and the

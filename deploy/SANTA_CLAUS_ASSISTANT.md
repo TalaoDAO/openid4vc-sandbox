@@ -1,11 +1,13 @@
-# Santa Claus Assistant — HAIP #21
+# Santa Claus Assistant — Core #16
 
-Sandbox 0.1.4, 21 December 2026. Scenario URL: `/issuer/haip/21` in the
-combined sandbox. Existing tests 1–20 retain their positions and policies.
+Sandbox 0.1.4, 21 December 2026. Scenario URL: `/issuer/core/16` in the
+combined sandbox. Existing Core tests 1–15 and HAIP tests 1–20 retain their
+positions and policies. The former `/issuer/haip/21` route is no longer available.
 The sandbox is maintained independently in `openid4vc-sandbox`, not in the Hub
 runtime directory. Its deployment directory is `/opt/openid4vc-sandbox`.
 
-This English scenario uses the existing `wallet-companion-issuer`, configuration
+The Core catalogue entry uses the existing HAIP `wallet-companion-issuer`;
+its Hub protocol profile is unchanged. This English scenario uses configuration
 `santa_claus_assistant_sd_jwt`, Pre-Authorized Code, issuer initiation and no
 transaction code. The request completely omits `tx_code`. The only business
 claims are the fictitious names `family_name=Example`, `given_name=Alex`.
@@ -40,7 +42,7 @@ sudo systemctl is-active openid4vc-sandbox.service
 
 Keep the service's existing AWS environment, port 8002, proxy and private
 configuration. No Hub restart or database migration is needed for the sandbox.
-Open the sandbox's public `/issuer/haip/21` page, check the Santa Claus Assistant
+Open the sandbox's public `/issuer/core/16` page, check the Santa Claus Assistant
 card, then start issuance and scan the QR code with a compatible HAIP Wallet.
 There is no transaction code to enter. The sandbox shows the existing issuance
 status flow. An issuer/configuration/access error means a prerequisite is

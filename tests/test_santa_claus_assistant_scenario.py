@@ -18,11 +18,13 @@ def test_previous_test_numbers_and_policies_preserved():
     normalized = issuer_app._validated_issuers(issuer_app.ISSUERS)
     for profile, selections in previous.items():
         actual = [s["selection_id"] for s in normalized if s["profile"] == profile]
-        assert actual == selections + ([SELECTION] if profile == "haip" else [])
+        assert actual == selections + ([SELECTION] if profile == "core" else [])
     haip = [s for s in normalized if s["profile"] == "haip"]
-    assert len(haip) == 21 and haip[20]["tx_code"] is None
+    core = [s for s in normalized if s["profile"] == "core"]
+    assert len(haip) == 20
+    assert len(core) == 16 and core[15]["tx_code"] is None
     assert haip[19]["tx_code"]["value"] == "123456"
-    assert haip[20]["credentials"] == [
+    assert core[15]["credentials"] == [
         {
             "credential_configuration_id": CONFIGURATION,
             "claims": {"family_name": "Example", "given_name": "Alex"},
@@ -74,7 +76,8 @@ def test_santa_page_and_pre_authorized_payload_without_tx_code(monkeypatch, targ
         secrets_path=Path("absent.json"),
     )
     client = create_sandbox_app(settings).test_client()
-    page = client.get("/issuer/haip/21")
+    assert client.get("/issuer/haip/21").status_code == 404
+    page = client.get("/issuer/core/16")
     assert page.status_code == 200
     assert b"Santa Claus Assistant" in page.data
     assert b"santa-claus-assistant-v1.png" in page.data

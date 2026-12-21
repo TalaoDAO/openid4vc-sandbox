@@ -129,7 +129,7 @@ same-browser confirmation page shows previews after successful result release.
 
 ## Santa Claus Assistant
 
-Issuer HAIP **#21**, `/issuer/haip/21`, uses the existing
+Issuer Core **#16**, `/issuer/core/16`, uses the existing
 `wallet-companion-issuer` and `santa_claus_assistant_sd_jwt` configuration.
 Pre-Authorized Code, no transaction code; only fictitious `family_name=Example`
 and `given_name=Alex` are sent. The English card display comes from Hub metadata.

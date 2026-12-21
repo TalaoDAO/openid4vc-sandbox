@@ -1105,11 +1105,11 @@ ISSUERS += ({
     }],
 },)
 
-# HAIP #21: reuse Wallet Companion; Pre-Authorized Code without transaction code.
+# Core #16: reuse Wallet Companion; Pre-Authorized Code without transaction code.
 ISSUERS += ({
     "name": "Santa Claus Assistant",
     "selection_id": "wallet-companion-issuer:santa-claus-assistant-pre-authorized",
-    "profile": "haip",
+    "profile": "core",
     "slug": "wallet-companion-issuer",
     "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
     "initiation_mode": "issuer_initiated",

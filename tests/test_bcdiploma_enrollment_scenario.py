@@ -7,7 +7,7 @@ from sandbox_common import SandboxSettings
 
 def test_enrollment_appended_without_changing_previous_scenarios():
     haip = [s for s in issuer_app.ISSUERS if s["profile"] == "haip"]
-    assert len(haip) == 21
+    assert len(haip) == 20
     assert haip[16]["credentials"][0]["credential_configuration_id"] == "attestation_reussite_diplome_sd_jwt"
     assert haip[17]["credentials"][0]["credential_configuration_id"] == "attestation_reussite_diplome_mdoc"
     assert haip[18]["selection_id"] == "haip-pid-issuer-mdoc-single:eileen-collins-jp2"
