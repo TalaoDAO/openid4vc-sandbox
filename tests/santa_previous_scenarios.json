@@ -1,0 +1,55 @@
+{
+  "haip": [
+    "haip-pid-issuer",
+    "haip-pid:pid-auth-code",
+    "haip-por-issuer:por-pid",
+    "haip-por-issuer:por-pid-auth-code",
+    "haip-pid-issuer-mdoc",
+    "haip-wallet-pid",
+    "haip-wallet-pid-mdoc",
+    "haip-pid-issuer-mdoc:offer",
+    "haip-mdl-issuer:pre-authorized",
+    "haip-age-verification-issuer:pre-authorized",
+    "haip-employee-issuer:pre-authorized",
+    "haip-employee-issuer:auth-code",
+    "haip-por-issuer:deferred",
+    "haip-pid-issuer-mdoc-single:offer",
+    "haip-employee-issuer:employee-after-pid",
+    "haip-por-issuer:por-after-pid",
+    "haip-bcdiploma-issuer:pre-authorized",
+    "haip-bcdiploma-issuer:pre-authorized-mdoc",
+    "haip-pid-issuer-mdoc-single:eileen-collins-jp2",
+    "haip-bcdiploma-issuer:enrollment-pre-authorized"
+  ],
+  "diip_v5": [
+    "diip-pid-issuer",
+    "ques-attestation:qes-auth-code",
+    "diip-employee-issuer:pre-authorized"
+  ],
+  "eudi_wallet": [
+    "eudi:eudi-por-issuer:pre-authorized",
+    "eudi:haip-pid:pid-auth-code",
+    "eudi:eudi-por-issuer:por-qes-pre-authorized",
+    "eudi:haip-pid-issuer-mdoc:offer",
+    "eudi:haip-mdl-issuer:pre-authorized",
+    "eudi:haip-age-verification-issuer:pre-authorized",
+    "eudi-por-issuer:deferred"
+  ],
+  "core": [
+    "core-por-issuer",
+    "core-por-issuer:por-pid",
+    "core-por-issuer:por-pid-auth-code",
+    "core-pid-issuer",
+    "core-pid-issuer:pid-auth-code",
+    "core-pid-issuer-mdoc",
+    "core-pid-issuer:mdoc-auth-code",
+    "greek-pid",
+    "ques-attestation",
+    "age-verification-issuer:pre-authorized",
+    "core-mdl-issuer:pre-authorized",
+    "greek-pid:pid-auth-code",
+    "core-employee-issuer:pre-authorized",
+    "core-employee-issuer:auth-code",
+    "core-por-issuer:deferred"
+  ]
+}

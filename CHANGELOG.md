@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 — Santa Claus Assistant (2026-12-21)
+
+- Append Issuer HAIP #21 using the existing Wallet Companion Issuer and the
+  Santa Claus Assistant SD-JWT configuration. All previous test numbers remain.
+- Pre-Authorized Code without tx_code; two fictitious English name claims only.
+  Existing scenarios retain their transaction-code policies.
+- Reuse the sandbox API key and Hub metadata; no new Issuer, credentials or
+  permissions are provisioned. The API client must already have Companion access.
+
 ## 0.1.3 — BCdiploma enrolment (2026-12-16)
 
 - Append Issuer HAIP #20 for certificate of enrolment SD-JWT on the existing

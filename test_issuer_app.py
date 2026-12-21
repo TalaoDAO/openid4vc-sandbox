@@ -1105,6 +1105,26 @@ ISSUERS += ({
     }],
 },)
 
+# HAIP #21: reuse Wallet Companion; Pre-Authorized Code without transaction code.
+ISSUERS += ({
+    "name": "Santa Claus Assistant",
+    "selection_id": "wallet-companion-issuer:santa-claus-assistant-pre-authorized",
+    "profile": "haip",
+    "slug": "wallet-companion-issuer",
+    "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+    "initiation_mode": "issuer_initiated",
+    "tx_code": None,
+    "description": (
+        "Receive a Santa Claus Assistant keepsake (SD-JWT) from the Wallet Companion Issuer. "
+        "Pre-Authorized Code without a transaction code. "
+        "Fictitious test names: Alex Example. Keep this page open."
+    ),
+    "credentials": [{
+        "credential_configuration_id": "santa_claus_assistant_sd_jwt",
+        "claims": {"family_name": "Example", "given_name": "Alex"},
+    }],
+},)
+
 ISSUER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),
     ("haip", "EUDIW light (HAIP)"),

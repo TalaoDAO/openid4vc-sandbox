@@ -1,6 +1,6 @@
 # OpenID4VC Sandbox
 
-Independent component version: **0.1.3** (16 December 2026).
+Independent component version: **0.1.4** (21 December 2026).
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
@@ -126,3 +126,11 @@ including JPEG 2000, with the same format, dimensions and original byte size.
 The complete API JSON is unchanged. Polling loads a separate preview from a
 browser-bound sandbox route, which rechecks the Hub result before decoding; the
 same-browser confirmation page shows previews after successful result release.
+
+## Santa Claus Assistant
+
+Issuer HAIP **#21**, `/issuer/haip/21`, uses the existing
+`wallet-companion-issuer` and `santa_claus_assistant_sd_jwt` configuration.
+Pre-Authorized Code, no transaction code; only fictitious `family_name=Example`
+and `given_name=Alex` are sent. The English card display comes from Hub metadata.
+See [deployment and prerequisites](deploy/SANTA_CLAUS_ASSISTANT.md).
