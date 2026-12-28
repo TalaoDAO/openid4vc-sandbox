@@ -1,11 +1,11 @@
 # OpenID4VC Sandbox
 
-Version **0.1.6** (28 December 2026).
+Version **0.1.7** (28 December 2026).
 
 The Issuer and Verifier menus now offer CORE, HAIP and DIIP v5. All ETSI
 EUDI Wallet scenarios have been retired, including deferred issuance.
-The OIDC demos and Reader remain available. Existing links to the other
-profiles keep their numbers. See [the AWS release guide](deploy/AWS_0_1_6.md).
+The OIDC demos and Reader remain available. Santa Claus Assistant has been retired.
+CORE #16 stays reserved. See [the AWS release guide](deploy/AWS_0_1_7.md).
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
@@ -45,6 +45,16 @@ sandbox configuration and are not derived from HUB_API_BASE_URL.
 connectivity. Creating an issuance or presentation is an explicit action and
 uses real resources and quotas on the configured Hub.
 
+## Wallet Companion — personal declarations
+
+[CORE #18–25](docs/COMPANION_ISSUERS.md) use the same eight production Issuers
+as Companion. Choose FR, EN, ES, DE, IT, PL or EL for a fictitious rent receipt,
+sale, accommodation, recommendation, key handover, mandate, payment receipt
+or object return. The Sandbox keeps its own API key. The pre-authorized offer
+has no transaction code. Opening the page only previews the example. Starting
+the test uses the real Hub. The Hub provides the artwork and enforces the signed
+declaration kind. This release adds no Verifier.
+
 ## Wallet Companion — Declaration on Honour
 
 - [Issuer CORE #17](https://sandbox.openid4vc-hub.com/issuer/core/17) uses a fictitious
@@ -55,7 +65,7 @@ uses real resources and quotas on the configured Hub.
 
 See [the scenario guide](deploy/COMPANION_STATEMENT.md) for the existing Hub
 configurations, the eight displayed fields and required Sandbox permissions.
-The deployment script checks both permissions before updating the service.
+These two earlier permissions are separate from the eight 0.1.7 grants.
 
 ## BCdiploma enrolment issuance
 
@@ -143,11 +153,3 @@ including JPEG 2000, with the same format, dimensions and original byte size.
 The complete API JSON is unchanged. Polling loads a separate preview from a
 browser-bound sandbox route, which rechecks the Hub result before decoding; the
 same-browser confirmation page shows previews after successful result release.
-
-## Santa Claus Assistant
-
-Issuer Core **#16**, `/issuer/core/16`, uses the existing
-`wallet-companion-issuer` and `santa_claus_assistant_sd_jwt` configuration.
-Pre-Authorized Code, no transaction code; only fictitious `family_name=Example`
-and `given_name=Alex` are sent. The English card display comes from Hub metadata.
-See [deployment and prerequisites](deploy/SANTA_CLAUS_ASSISTANT.md).

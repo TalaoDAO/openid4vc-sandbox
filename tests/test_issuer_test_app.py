@@ -204,6 +204,8 @@ def test_test_client_starts_with_issuer_menu(monkeypatch):
         numbers = re.findall(r'data-test-number="(\d+)"', panel)
         if 'data-profile="diip_v5"' in panel:
             assert numbers == ["3"]  # Preserve the two historical hidden route numbers.
+        elif 'data-profile="core"' in panel:
+            assert numbers == [str(n) for n in range(1, 26) if n != 16]
         else:
             assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
 

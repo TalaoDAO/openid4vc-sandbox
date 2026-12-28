@@ -1,0 +1,178 @@
+{
+  "rent_receipt": {
+    "number": 18,
+    "slug": "wallet-companion-rent-receipt",
+    "titles": {
+      "fr": "Quittance de loyer",
+      "en": "Rent receipt",
+      "es": "Recibo del alquiler",
+      "de": "Mietquittung",
+      "it": "Quietanza d’affitto",
+      "pl": "Pokwitowanie czynszu",
+      "el": "Απόδειξη εξόφλησης ενοικίου"
+    },
+    "texts": {
+      "fr": "J’ai reçu de Casey Sample 850 € pour le logement 4, résidence Exemple, pour {month}. Le loyer de 800 € et les charges de 50 € sont intégralement réglés.",
+      "en": "I received €850 from Casey Sample for flat 4, Example Court, for {month}. The €800 rent and €50 service charges are paid in full.",
+      "es": "He recibido de Casey Sample 850 € por el piso 4 de la residencia Ejemplo para {month}. El alquiler de 800 € y los gastos de 50 € están pagados íntegramente.",
+      "de": "Ich habe von Casey Sample für Wohnung 4 im Musterhof für {month} 850 € erhalten. Die Miete von 800 € und die Nebenkosten von 50 € sind vollständig bezahlt.",
+      "it": "Ho ricevuto da Casey Sample 850 € per l’appartamento 4 del residence Esempio per {month}. Il canone di 800 € e le spese di 50 € sono stati saldati.",
+      "pl": "Potwierdzam odbiór od Casey Sample 850 € za mieszkanie nr 4 na osiedlu Przykład za {month}. Czynsz 800 € i opłaty 50 € zostały w całości uregulowane.",
+      "el": "Έλαβα 850 € από το άτομο Casey Sample για το διαμέρισμα 4 στο συγκρότημα Παράδειγμα για {month}. Το ενοίκιο των 800 € και τα κοινόχρηστα των 50 € εξοφλήθηκαν."
+    }
+  },
+  "sale": {
+    "number": 19,
+    "slug": "wallet-companion-sale",
+    "titles": {
+      "fr": "Attestation de vente",
+      "en": "Sale attestation",
+      "es": "Atestación de venta",
+      "de": "Verkaufsbescheinigung",
+      "it": "Attestazione di vendita",
+      "pl": "Poświadczenie sprzedaży",
+      "el": "Βεβαίωση πώλησης"
+    },
+    "texts": {
+      "fr": "J’ai vendu à Casey Sample mon vélo de ville bleu, référence DEMO-42, pour 180 €. J’ai reçu le paiement et remis le vélo.",
+      "en": "I sold my blue city bike, reference DEMO-42, to Casey Sample for €180. I received the payment and handed over the bike.",
+      "es": "He vendido mi bicicleta urbana azul, referencia DEMO-42, a Casey Sample por 180 €. He recibido el pago y entregado la bicicleta.",
+      "de": "Ich habe mein blaues Stadtrad DEMO-42 für 180 € an Casey Sample verkauft, den Kaufpreis erhalten und das Rad übergeben.",
+      "it": "Ho venduto la mia bicicletta da città blu DEMO-42 a Casey Sample per 180 €. Ho ricevuto il pagamento e consegnato la bicicletta.",
+      "pl": "Potwierdzam sprzedaż niebieskiego roweru miejskiego DEMO-42 osobie Casey Sample za 180 €, odbiór zapłaty i przekazanie roweru.",
+      "el": "Πούλησα το μπλε ποδήλατο πόλης DEMO-42 στο άτομο Casey Sample για 180 €. Έλαβα την πληρωμή και παρέδωσα το ποδήλατο."
+    }
+  },
+  "accommodation": {
+    "number": 20,
+    "slug": "wallet-companion-accommodation",
+    "titles": {
+      "fr": "Attestation d’hébergement",
+      "en": "Accommodation attestation",
+      "es": "Atestación de alojamiento",
+      "de": "Unterkunftsbescheinigung",
+      "it": "Attestazione di ospitalità",
+      "pl": "Poświadczenie zakwaterowania",
+      "el": "Βεβαίωση φιλοξενίας"
+    },
+    "texts": {
+      "fr": "J’héberge gratuitement Casey Sample à mon domicile, appartement 4, 12 rue de l’Exemple, à Ville-Exemple.",
+      "en": "Casey Sample is staying with me free of charge at my home, flat 4, 12 Example Street, Example Town.",
+      "es": "Alojo gratuitamente a Casey Sample en mi domicilio, calle Ejemplo 12, piso 4, Ciudad Ejemplo.",
+      "de": "Casey Sample wohnt unentgeltlich bei mir in der Musterstraße 12, Wohnung 4, Musterstadt.",
+      "it": "Ospito gratuitamente Casey Sample a casa mia, in via Esempio 12, appartamento 4, Città Esempio.",
+      "pl": "Zapewniam Casey Sample bezpłatne zakwaterowanie u siebie przy ul. Przykładowej 12, mieszkanie 4, w Przykładowie.",
+      "el": "Φιλοξενώ δωρεάν το άτομο Casey Sample στο σπίτι μου, οδός Παραδείγματος 12, διαμέρισμα 4, στην πόλη Παράδειγμα."
+    }
+  },
+  "recommendation": {
+    "number": 21,
+    "slug": "wallet-companion-recommendation",
+    "titles": {
+      "fr": "Recommandation personnelle",
+      "en": "Personal recommendation",
+      "es": "Recomendación personal",
+      "de": "Persönliche Empfehlung",
+      "it": "Raccomandazione personale",
+      "pl": "Rekomendacja osobista",
+      "el": "Προσωπική σύσταση"
+    },
+    "texts": {
+      "fr": "J’ai coordonné six ateliers de réparation avec Casey Sample. Je recommande Casey pour animer les prochains ateliers grâce à sa patience avec les débutants.",
+      "en": "I coordinated six repair workshops with Casey Sample. I recommend Casey to lead future workshops because of the patience Casey showed with beginners.",
+      "es": "Coordiné seis talleres de reparación con Casey Sample. Recomiendo a Casey para dirigir futuros talleres por su paciencia con los principiantes.",
+      "de": "Ich habe mit Casey Sample sechs Reparaturkurse organisiert. Wegen der Geduld mit Anfängern empfehle ich Casey für die Leitung weiterer Kurse.",
+      "it": "Ho coordinato sei laboratori di riparazione con Casey Sample. Raccomando Casey per la conduzione di altri laboratori per la pazienza dimostrata con i principianti.",
+      "pl": "Wspólnie z Casey Sample zorganizowaliśmy sześć warsztatów naprawczych. Polecam Casey do prowadzenia kolejnych zajęć ze względu na cierpliwość wobec początkujących.",
+      "el": "Συντόνισα έξι εργαστήρια επισκευών μαζί με το άτομο Casey Sample. Προτείνω να αναλάβει τα επόμενα εργαστήρια χάρη στην υπομονή που έδειξε με τους αρχάριους."
+    }
+  },
+  "key_receipt": {
+    "number": 22,
+    "slug": "wallet-companion-key-receipt",
+    "titles": {
+      "fr": "Remise de clés",
+      "en": "Key handover",
+      "es": "Entrega de llaves",
+      "de": "Schlüsselübergabe",
+      "it": "Consegna delle chiavi",
+      "pl": "Przekazanie kluczy",
+      "el": "Παράδοση κλειδιών"
+    },
+    "texts": {
+      "fr": "J’ai remis à Casey Sample deux clés du logement 4 de la résidence Exemple, une pour l’entrée et une pour l’appartement.",
+      "en": "I handed Casey Sample two keys for flat 4 at Example Court, one for the main entrance and one for the flat.",
+      "es": "He entregado a Casey Sample dos llaves del piso 4 de la residencia Ejemplo, una del portal y otra del piso.",
+      "de": "Ich habe Casey Sample zwei Schlüssel für Wohnung 4 im Musterhof übergeben, einen für die Haustür und einen für die Wohnung.",
+      "it": "Ho consegnato a Casey Sample due chiavi per l’appartamento 4 del residence Esempio, una del portone e una dell’appartamento.",
+      "pl": "Potwierdzam przekazanie Casey Sample dwóch kluczy do lokalu nr 4 na osiedlu Przykład, jednego do budynku i jednego do mieszkania.",
+      "el": "Παρέδωσα στο άτομο Casey Sample δύο κλειδιά για το διαμέρισμα 4 στο συγκρότημα Παράδειγμα, ένα για την είσοδο και ένα για το διαμέρισμα."
+    }
+  },
+  "mandate": {
+    "number": 23,
+    "slug": "wallet-companion-mandate",
+    "titles": {
+      "fr": "Mandat de représentation",
+      "en": "Power of Representation",
+      "es": "Poder de representación",
+      "de": "Vertretungsvollmacht",
+      "it": "Mandato di rappresentanza",
+      "pl": "Pełnomocnictwo do reprezentacji",
+      "el": "Εξουσιοδότηση εκπροσώπησης"
+    },
+    "texts": {
+      "fr": "J’autorise Casey Sample à retirer en mon nom uniquement le colis DEMO-204 au comptoir Exemple, du {start} au {end} inclus.",
+      "en": "I authorize Casey Sample to collect only parcel DEMO-204 on my behalf at the Example counter from {start} through {end} inclusive.",
+      "es": "Autorizo a Casey Sample a recoger en mi nombre únicamente el paquete DEMO-204 en el mostrador Ejemplo del {start} al {end}, ambos inclusive.",
+      "de": "Ich bevollmächtige Casey Sample, vom {start} bis einschließlich {end} nur das Paket DEMO-204 am Musterschalter für mich abzuholen.",
+      "it": "Autorizzo Casey Sample a ritirare per mio conto solo il pacco DEMO-204 allo sportello Esempio dal {start} al {end} inclusi.",
+      "pl": "Upoważniam Casey Sample do odbioru w moim imieniu wyłącznie przesyłki DEMO-204 w punkcie Przykład od {start} do {end} włącznie.",
+      "el": "Εξουσιοδοτώ το άτομο Casey Sample να παραλάβει εκ μέρους μου μόνο το δέμα DEMO-204 από το σημείο Παράδειγμα από {start} έως και {end}."
+    }
+  },
+  "payment_receipt": {
+    "number": 24,
+    "slug": "wallet-companion-payment-receipt",
+    "titles": {
+      "fr": "Reçu de paiement",
+      "en": "Payment receipt",
+      "es": "Recibo de pago",
+      "de": "Zahlungsbeleg",
+      "it": "Ricevuta di pagamento",
+      "pl": "Pokwitowanie płatności",
+      "el": "Απόδειξη πληρωμής"
+    },
+    "texts": {
+      "fr": "J’ai reçu de Casey Sample un virement de 45 € en remboursement intégral des fournitures de l’atelier DEMO-12.",
+      "en": "I received a €45 bank transfer from Casey Sample as full reimbursement for supplies for workshop DEMO-12.",
+      "es": "He recibido una transferencia de 45 € de Casey Sample como reembolso íntegro de los materiales del taller DEMO-12.",
+      "de": "Ich habe von Casey Sample eine Überweisung über 45 € als vollständige Erstattung der Materialkosten für den Kurs DEMO-12 erhalten.",
+      "it": "Ho ricevuto da Casey Sample un bonifico di 45 € a rimborso completo dei materiali del laboratorio DEMO-12.",
+      "pl": "Potwierdzam otrzymanie od Casey Sample przelewu na kwotę 45 € jako pełnego zwrotu kosztów materiałów na warsztaty DEMO-12.",
+      "el": "Έλαβα τραπεζικό έμβασμα 45 € από το άτομο Casey Sample για την πλήρη κάλυψη του κόστους των υλικών του εργαστηρίου DEMO-12."
+    }
+  },
+  "object_handover": {
+    "number": 25,
+    "slug": "wallet-companion-object-handover",
+    "titles": {
+      "fr": "Prêt et restitution d’objet",
+      "en": "Object loan and return",
+      "es": "Préstamo y devolución de objetos",
+      "de": "Gegenstand verleihen und zurückgeben",
+      "it": "Prestito e restituzione di oggetti",
+      "pl": "Pożyczenie i zwrot przedmiotu",
+      "el": "Δανεισμός και επιστροφή αντικειμένου"
+    },
+    "texts": {
+      "fr": "J’avais prêté à Casey Sample ma perceuse DEMO-7 avec deux batteries. Casey m’a rendu aujourd’hui la perceuse et les deux batteries en bon état.",
+      "en": "I lent Casey Sample my DEMO-7 drill with two batteries. Today Casey returned the drill and both batteries in good condition.",
+      "es": "Presté a Casey Sample mi taladro DEMO-7 con dos baterías. Hoy Casey me devolvió el taladro y ambas baterías en buen estado.",
+      "de": "Ich habe Casey Sample meine Bohrmaschine DEMO-7 mit zwei Akkus geliehen. Heute hat Casey die Maschine und beide Akkus in gutem Zustand zurückgegeben.",
+      "it": "Ho prestato a Casey Sample il mio trapano DEMO-7 con due batterie. Oggi Casey mi ha restituito il trapano ed entrambe le batterie in buone condizioni.",
+      "pl": "Potwierdzam, że Casey Sample zwrócił dziś w dobrym stanie pożyczoną ode mnie wiertarkę DEMO-7 i oba akumulatory.",
+      "el": "Δάνεισα στο άτομο Casey Sample το δράπανο DEMO-7 με δύο μπαταρίες. Σήμερα μου επέστρεψε το δράπανο και τις δύο μπαταρίες σε καλή κατάσταση."
+    }
+  }
+}

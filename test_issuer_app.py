@@ -28,7 +28,7 @@ import copy
 import json
 import re
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -976,31 +976,13 @@ ISSUERS += ({
     }],
 },)
 
-# Core #16: reuse Wallet Companion; Pre-Authorized Code without transaction code.
-ISSUERS += ({
-    "name": "Santa Claus Assistant",
-    "selection_id": "wallet-companion-issuer:santa-claus-assistant-pre-authorized",
-    "profile": "core",
-    "slug": "wallet-companion-issuer",
-    "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
-    "initiation_mode": "issuer_initiated",
-    "tx_code": None,
-    "description": (
-        "Receive a Santa Claus Assistant keepsake (SD-JWT) from the Wallet Companion Issuer. "
-        "Pre-Authorized Code without a transaction code. "
-        "Fictitious test names: Alex Example. Keep this page open."
-    ),
-    "credentials": [{
-        "credential_configuration_id": "santa_claus_assistant_sd_jwt",
-        "claims": {"family_name": "Example", "given_name": "Alex"},
-    }],
-},)
-
+# Core #16 retired. Never reuse its URL or its form selection.
 # Core #17: only the declaration on honour uses this fixed set of example claims.
 STATEMENT_SELECTION = "wallet-companion-declaration:statement-pre-authorized"
 ISSUERS += ({
     "name": "Wallet Companion — Declaration on Honour",
     "selection_id": STATEMENT_SELECTION,
+    "test_number": 17,
     "profile": "core",
     "slug": "wallet-companion-declaration",
     "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
@@ -1030,6 +1012,54 @@ ISSUERS += ({
         },
     }],
 },)
+
+# The Sandbox keeps only public titles, slugs and its own fictitious examples.
+COMPANION_EXAMPLES = json.loads(
+    (Path(__file__).parent / "sandbox_data/companion-issuers.json").read_text(encoding="utf-8")
+)
+COMPANION_KINDS = {example["slug"]: kind for kind, example in COMPANION_EXAMPLES.items()}
+PERSONAL_CONFIGURATION = "personal_declaration_sd_jwt"
+ISSUERS += tuple(
+    {
+        "name": "Wallet Companion — " + example["titles"]["en"],
+        "test_number": example["number"],
+        "selection_id": example["slug"],
+        "profile": "core",
+        "slug": example["slug"],
+        "initiation_mode": "issuer_initiated",
+        "tx_code": None,
+        "description": (
+            "Alex Example and Casey Sample are fictitious. All data and the identity check "
+            "are simulated. This holder-bound SD-JWT uses today’s UTC date and no transaction code."
+        ),
+        "credentials": [{
+            "credential_configuration_id": PERSONAL_CONFIGURATION,
+            "claims": {
+                "declaration_kind": kind,
+                "author": {"given_name": "Alex", "family_name": "Example", "identity_assurance": "wallet_verified"},
+                "other_party": {"given_name": "Casey", "family_name": "Sample"},
+            },
+        }],
+    }
+    for kind, example in COMPANION_EXAMPLES.items()
+)
+
+
+def _personal_fields(kind, language, today):
+    example = COMPANION_EXAMPLES[kind]
+    # The last complete month for rent, or 30 inclusive UTC days for a mandate.
+    month = (today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    end = today + timedelta(days=29)
+    fields = {
+        "title": example["titles"][language],
+        "language": language,
+        "declared_at": today.strftime("%d/%m/%Y"),
+        "declaration": example["texts"][language].format(month=month, start=today, end=end),
+    }
+    if kind == "mandate":
+        fields.update(valid_from=today.isoformat(), valid_until=end.isoformat())
+    return fields
+
 
 ISSUER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),
@@ -1376,7 +1406,7 @@ def _validated_application_finalization(
     return {"credentials": datasets}
 
 
-def _issuance_creation_credentials(issuer: Mapping[str, Any]) -> list[dict]:
+def _issuance_creation_credentials(issuer: Mapping[str, Any], language: str = "en") -> list[dict]:
     credentials = []
     for configured in issuer["credentials"]:
         item = {
@@ -1390,6 +1420,13 @@ def _issuance_creation_credentials(issuer: Mapping[str, Any]) -> list[dict]:
             if issuer["selection_id"] == STATEMENT_SELECTION:
                 # The menu and the worker may both outlive UTC midnight.
                 item["claims"]["declared_at"] = datetime.now(timezone.utc).strftime("%d/%m/%Y")
+            elif issuer["selection_id"] in COMPANION_KINDS:
+                kind = COMPANION_KINDS[issuer["selection_id"]]
+                if (issuer["slug"] != COMPANION_EXAMPLES[kind]["slug"]
+                        or item["claims"].get("declaration_kind") != kind
+                        or item["credential_configuration_id"] != PERSONAL_CONFIGURATION):
+                    raise ValueError("Mismatched personal declaration")
+                item["claims"].update(_personal_fields(kind, language, datetime.now(timezone.utc).date()))
         credentials.append(item)
     return credentials
 
@@ -1541,6 +1578,12 @@ def _issuer_columns_with_displays(
                 credential["credential_configuration_id"],
                 accept_languages,
             )
+        kind = COMPANION_KINDS.get(issuer["selection_id"])
+        if kind:
+            today = datetime.now(timezone.utc).date()
+            languages = tuple(COMPANION_EXAMPLES[kind]["titles"])
+            menu_issuer["example_language"] = accept_languages.best_match(languages) or "en"
+            menu_issuer["examples"] = [_personal_fields(kind, lang, today) for lang in languages]
         menu_issuers.append(menu_issuer)
 
     columns = []
@@ -1692,6 +1735,9 @@ MENU_HTML = """
     .test-title { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .issuer .test-title strong { display: block; min-width: 0; margin: 0; font-size: 19px; }
     .test-number { flex: 0 0 auto; border-radius: 999px; padding: 3px 9px; background: #dceef7; color: #164e68; font-size: 13px; font-weight: 800; line-height: 1.4; }
+    .example-language { display: block; margin-top: 12px; font-weight: 600; }
+    .example-language select { display: block; margin-top: 5px; max-width: 100%; padding: 6px; font: inherit; }
+    .example-text { margin: 10px 0 0; border-left: 3px solid #97adb8; padding-left: 12px; line-height: 1.5; }
     .issuer button { margin-top: 14px; padding: 10px 16px; font-size: 16px; cursor: pointer; }
     .credential-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; width: 100%; max-width: 100%; min-width: 0; }
     .credential-preview { position: relative; isolation: isolate; width: 100%; max-width: 100%; min-width: 0; aspect-ratio: 1.586; border-radius: 12px; overflow: hidden; background: var(--credential-background); color: var(--credential-text); box-shadow: 0 8px 20px rgba(15, 23, 42, .14); }
@@ -1775,6 +1821,16 @@ MENU_HTML = """
                 {% for credential in issuer.credentials %}
                   <code>{{ credential.credential_configuration_id }}</code>{% if not loop.last %}, {% endif %}
                 {% endfor %}<br>
+                {% if issuer.examples %}
+                  <label class="example-language">Declaration language
+                    <select name="language">
+                      {% for example in issuer.examples %}
+                        <option value="{{ example.language }}" lang="{{ example.language }}" data-example="{{ example.declaration }}"{% if example.language == issuer.example_language %} selected{% endif %}>{{ example.language|upper }} · {{ example.title }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <p class="example-text" aria-live="polite"></p>
+                {% endif %}
                 {% if smartphone %}<input type="hidden" name="open_wallet" value="1">{% endif %}
                 {% if issuer.disabled_reason %}<p class="empty">{{ issuer.disabled_reason }}</p>{% endif %}
                 <button type="submit" {% if issuer.disabled_reason %}disabled{% endif %}>{% if issuer.initiation_mode == "wallet_initiated" %}Prepare test and show Issuer URL{% elif smartphone %}Open in your wallet{% else %}Generate QR Code{% endif %}</button>
@@ -1789,6 +1845,15 @@ MENU_HTML = """
   </div>
   <script>
     (() => {
+      document.querySelectorAll('.example-language select').forEach(select => {
+        const preview = select.form.querySelector('.example-text');
+        const update = () => {
+          preview.lang = select.value;
+          preview.textContent = select.selectedOptions[0].dataset.example;
+        };
+        select.addEventListener('change', update);
+        update();
+      });
       const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
       const activate = (tab, updateHash = true) => {
         tabs.forEach((candidate) => {
@@ -2150,11 +2215,16 @@ def create_issuer_blueprint(
         if issuer.get("disabled_reason"):
             return redirect(url_for(".index", error=issuer["disabled_reason"]))
 
+        language = request.form.get("language", "en")
+        kind = COMPANION_KINDS.get(selection_id)
+        if kind and (language not in COMPANION_EXAMPLES[kind]["titles"]
+                     or any(value != kind for value in request.form.getlist("declaration_kind"))):
+            abort(400, "Invalid declaration type or language for this Issuer")
         payload = {
             "issuer": issuer["slug"],
             "grant_type": issuer["grant_type"],
             "initiation_mode": issuer["initiation_mode"],
-            "credentials": _issuance_creation_credentials(issuer),
+            "credentials": _issuance_creation_credentials(issuer, language),
             "expires_in": settings.session_expires_in,
         }
         if issuer["grant_type"] == "authorization_code":

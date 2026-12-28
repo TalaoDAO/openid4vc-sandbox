@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.7 — Wallet Companion personal declarations (2026-12-28)
+
+- Add Issuer CORE #18–25 on existing Companion Issuers 80–87. Support seven
+  languages per example, localized Hub cards, UTC dates and an inclusive mandate.
+- Retire Santa Claus Assistant and reject stale selections. Reserve CORE #16.
+  Keep the declaration on honour at #17 and all other scenario numbers stable.
+- Add an AWS rollout check for the eight Issuers. No Verifier changes, new
+  signing keys, templates or changes to the Companion client.
+
 ## 0.1.6 — Wallet Companion declaration on honour (2026-12-28)
 
 - Append Issuer CORE #17 and Verifier HAIP #11 without moving any previous

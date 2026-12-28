@@ -1,3 +1,5 @@
+> Archived in 0.1.7. Both historical Santa routes are retired. Do not replay these steps.
+
 # Santa Claus Assistant — Core #16
 
 Sandbox 0.1.4, 21 December 2026. Scenario URL: `/issuer/core/16` in the
