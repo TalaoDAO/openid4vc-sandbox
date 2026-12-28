@@ -17,7 +17,7 @@ def test_previous_test_numbers_and_policies_preserved():
     )
     normalized = issuer_app._validated_issuers(issuer_app.ISSUERS)
     for profile, selections in previous.items():
-        expected = dict(enumerate(selections + ([SELECTION] if profile == "core" else []), 1))
+        expected = dict(enumerate(selections + ([SELECTION, issuer_app.STATEMENT_SELECTION] if profile == "core" else []), 1))
         if profile == "eudi_wallet":
             expected = {}  # The entire ETSI profile has been retired.
         actual = {s["test_number"]: s["selection_id"] for s in normalized if s["profile"] == profile}
@@ -25,7 +25,7 @@ def test_previous_test_numbers_and_policies_preserved():
     haip = [s for s in normalized if s["profile"] == "haip"]
     core = [s for s in normalized if s["profile"] == "core"]
     assert len(haip) == 20
-    assert len(core) == 16 and core[15]["tx_code"] is None
+    assert len(core) == 17 and core[15]["tx_code"] is None
     assert haip[19]["tx_code"]["value"] == "123456"
     assert core[15]["credentials"] == [
         {

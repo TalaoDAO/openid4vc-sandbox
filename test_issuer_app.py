@@ -9,7 +9,7 @@ What it does:
   waits for a verified presentation before the application supplies its data.
 - Calls POST /api/v1/issuances with X-API-Key.
 - Uses the grant configured per Issuer scenario. Pre-Authorized Code scenarios
-  require Transaction Code 123456; Authorization Code scenarios explicitly
+  default to Transaction Code 123456 unless explicitly disabled; Authorization Code scenarios explicitly
   select either Hub test consent or OpenID4VP and omit tx_code.
 - Renders the returned qr_code_content as a QR code on desktop or as a Wallet
   deep-link button in a smartphone browser.
@@ -996,6 +996,41 @@ ISSUERS += ({
     }],
 },)
 
+# Core #17: only the declaration on honour uses this fixed set of example claims.
+STATEMENT_SELECTION = "wallet-companion-declaration:statement-pre-authorized"
+ISSUERS += ({
+    "name": "Wallet Companion — Declaration on Honour",
+    "selection_id": STATEMENT_SELECTION,
+    "profile": "core",
+    "slug": "wallet-companion-declaration",
+    "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+    "initiation_mode": "issuer_initiated",
+    "tx_code": None,
+    "description": (
+        "Receive a holder-bound SD-JWT without a transaction code. "
+        "The identity and all example data are fictitious. The identity assurance "
+        "value is simulated. No real identity check takes place. "
+        "The declaration uses today’s UTC date and the credential is valid for 365 days."
+    ),
+    "credentials": [{
+        "credential_configuration_id": "personal_declaration_sd_jwt",
+        "claims": {
+            "declaration_kind": "statement",
+            "title": "Declaration on Honour",
+            "author": {
+                "given_name": "Alex",
+                "family_name": "Example",
+                "identity_assurance": "wallet_verified",
+            },
+            "declaration": (
+                "I hereby declare that I have returned the keys to the owner of the apartment. "
+                "This is a fictitious sandbox example."
+            ),
+            "language": "en",
+        },
+    }],
+},)
+
 ISSUER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),
     ("haip", "EUDIW light (HAIP)"),
@@ -1352,6 +1387,9 @@ def _issuance_creation_credentials(issuer: Mapping[str, Any]) -> list[dict]:
             and issuer["authorization"]["mode"] in {"test_direct", "test_consent"}
         ):
             item["claims"] = copy.deepcopy(configured["claims"])
+            if issuer["selection_id"] == STATEMENT_SELECTION:
+                # The menu and the worker may both outlive UTC midnight.
+                item["claims"]["declared_at"] = datetime.now(timezone.utc).strftime("%d/%m/%Y")
         credentials.append(item)
     return credentials
 

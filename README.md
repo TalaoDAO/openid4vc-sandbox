@@ -1,12 +1,11 @@
 # OpenID4VC Sandbox
 
-Version **0.1.5** (28 December 2026).
+Version **0.1.6** (28 December 2026).
 
 The Issuer and Verifier menus now offer CORE, HAIP and DIIP v5. All ETSI
 EUDI Wallet scenarios have been retired, including deferred issuance.
 The OIDC demos and Reader remain available. Existing links to the other
-profiles keep their numbers. See [the AWS release guide](deploy/AWS_0_1_5.md)
-before removing EUDI services from the Hub.
+profiles keep their numbers. See [the AWS release guide](deploy/AWS_0_1_6.md).
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
@@ -45,6 +44,18 @@ sandbox configuration and are not derived from HUB_API_BASE_URL.
 `/health` reports configuration and process availability, not end-to-end Hub
 connectivity. Creating an issuance or presentation is an explicit action and
 uses real resources and quotas on the configured Hub.
+
+## Wallet Companion — Declaration on Honour
+
+- [Issuer CORE #17](https://sandbox.openid4vc-hub.com/issuer/core/17) uses a fictitious
+  identity and declaration, the current UTC date and no transaction code.
+- [Verifier HAIP #11](https://sandbox.openid4vc-hub.com/verifier/haip/11) requests the
+  signed type `statement` under the generic VCT. The title is display text.
+  Verification authenticates the credential without proving the declared facts.
+
+See [the scenario guide](deploy/COMPANION_STATEMENT.md) for the existing Hub
+configurations, the eight displayed fields and required Sandbox permissions.
+The deployment script checks both permissions before updating the service.
 
 ## BCdiploma enrolment issuance
 
@@ -89,7 +100,7 @@ No complete Wallet journey is claimed.
 node tools/mdoc-web-verifier/test-ble-selection.cjs
 node tools/mdoc-web-verifier/test-claim-selection.cjs
 node tools/mdoc-web-verifier/test-developer-log.cjs
-node --test tests/bridge_demos.test.cjs
+node --test tests/*.test.cjs
 ```
 
 All Python tests in this repository use synthetic HTTP responses and temporary

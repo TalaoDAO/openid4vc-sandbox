@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.6 — Wallet Companion declaration on honour (2026-12-28)
+
+- Append Issuer CORE #17 and Verifier HAIP #11 without moving any previous
+  links or form IDs. Use the existing Hub resources and Sandbox API key.
+- Generate the fictitious statement with a UTC date and no transaction code.
+  Preserve the Hub artwork, localization and the complete author disclosure.
+- Render eight fields alongside the technical response. Require the signed
+  statement kind, holder binding and strict verification before displaying success.
+- Check both Hub permissions before deployment. No access changes are applied.
+
 ## 0.1.5 — Retire ETSI EUDI Wallet scenarios (2026-12-28)
 
 - Remove all ETSI EUDI Wallet issuance and verification scenarios, including

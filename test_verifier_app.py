@@ -44,6 +44,8 @@ from sandbox_common import (
     scenario_number,
 )
 
+STATEMENT_CONFIGURATION = "wallet-companion-personal-statement"
+
 # Numéros du menu : ils repartent à #1 pour chaque profil.
 # Garder ces commentaires synchronisés lors d’un ajout ou déplacement de test.
 USE_CASES = (
@@ -151,6 +153,14 @@ USE_CASES = (
     {"name": "BCdiploma · Certificate of enrolment (SD-JWT)", "profile": "haip",
      "description": "Present the BCdiploma test enrolment attestation: holder names, programme, academic year and institution. Wallet holder binding is required. Fictitious enrolment; no degree or live enrolment verification.",
      "verifier": "haip-verifier-2", "presentation_configuration_id": "bcdiploma-enrollment-sd-jwt"},
+    # Verifier HAIP #11 — the Hub constrains the signed kind, not the title.
+    {"name": "Wallet Companion — Declaration on Honour", "profile": "haip",
+     "description": (
+         "Present a holder-bound personal declaration with the signed type statement. "
+         "The full author object is disclosed. The sandbox identity and data are fictitious. "
+         "Cryptographic verification cannot establish whether the statement is true."
+     ),
+     "verifier": "haip-verifier-3", "presentation_configuration_id": STATEMENT_CONFIGURATION},
     # Maximum: twenty-three fixed use cases across all profiles.
 )
 
@@ -341,18 +351,38 @@ MENU_HTML = """
 </html>
 """
 
+STATEMENT_HTML = """
+<section id="statement-summary" class="card" hidden aria-live="polite">
+  <h2>Declaration on Honour</h2>
+  <p>Cryptographic verification cannot establish whether the facts declared are true.</p>
+  <dl style="overflow-wrap:anywhere"></dl>
+</section>
+<script src="{{ url_for('static', filename='js/companion-statement.js') }}"></script>
+"""
+
 PRESENTATION_HTML = """
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OIDC4VP Test</title>
 <style>body{font-family:system-ui,sans-serif;max-width:920px;margin:30px auto;padding:0 20px}.sandbox-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.sandbox-brand{display:flex;align-items:center;gap:10px;color:inherit;font-weight:750;text-decoration:none}.sandbox-logo{display:block;width:40px;height:40px;object-fit:contain}.sandbox-links{display:flex;align-items:center;gap:16px}.sandbox-links a{color:#355363;font-weight:650;text-decoration:none}.sandbox-links a:hover{text-decoration:underline}.card{border:1px solid #ddd;border-radius:12px;padding:20px;margin:18px 0}.card[hidden]{display:none}.qr{text-align:center}.qr img{width:min(430px,90vw)}.wallet-button{display:inline-block;padding:15px 22px;border-radius:9px;background:#1769aa;color:#fff;font-size:18px;font-weight:700;text-decoration:none}.wallet-button:focus,.wallet-button:hover{background:#0f4f82}.status{font-size:24px;font-weight:700}.pending{color:#765b00}.warning{color:#765b00}.success{color:#08752d}.failure{color:#a31616}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f6f6;padding:12px;border-radius:8px}code{word-break:break-all}details.protocol-json{margin-top:14px}.card details summary{cursor:pointer;font:700 16px/1.4 system-ui,sans-serif}@media(max-width:600px){.sandbox-nav{align-items:flex-start;flex-direction:column}}</style></head><body>
 <header class="sandbox-nav"><a class="sandbox-brand" href="{{ home_url }}"><img class="sandbox-logo" src="{{ url_for('static', filename='img/talao-icon.png') }}" alt=""><span>Web3 Digital Wallet</span></a><nav class="sandbox-links" aria-label="Sandbox navigation"><a href="{{ home_url }}">← Home</a><a href="{{ url_for('.index') }}">Verifier tests</a></nav></header>
 <h1>{{ use_case.name }}</h1><div class="card"><div id="status" class="status pending">Waiting for the Wallet…</div><p id="message">{% if application_return %}Open the Wallet on this device and return in this browser to confirm the result.{% elif smartphone %}Open the request in your mobile wallet.{% else %}Scan the QR code with the mobile wallet.{% endif %}</p></div>
 <div id="qr-card" class="card qr">{% if smartphone %}<a id="wallet-deep-link" class="wallet-button" href="{{ qr_code_content }}">Open in Wallet</a>{% else %}<img src="{{ qr_image }}" alt="OIDC4VP Wallet invocation QR code">{% endif %}</div>
+{% if statement %}""" + STATEMENT_HTML + """{% endif %}
 <div class="card"><strong>Presentation ID</strong><pre>{{ presentation_id }}</pre><strong>Verifier</strong><pre>{{ use_case.verifier }}</pre><strong>Configuration</strong><pre>{{ use_case.presentation_configuration_id }}</pre><details><summary>QR code content</summary><pre>{{ qr_code_content }}</pre></details><details class="protocol-json"><summary>Authorization Request (JSON)</summary><pre id="authorization-request-json">{{ authorization_request_json }}</pre></details>{% if transaction_data_json %}<details class="protocol-json"><summary>Transaction data (decoded)</summary><pre id="transaction-data-json">{{ transaction_data_json }}</pre></details>{% endif %}</div>
 <div class="card"><h2>Credential validation details — SD-JWT / mdoc</h2><pre id="mdoc-details">Waiting for a verified presentation.</pre><p>Certificate chain summaries when supplied, credential validity, algorithms, disclosed element counts and trust policy. SD-JWT timestamps are Unix seconds; a received chain summary does not establish path validation. Certificate revocation is not checked.</p></div>
 <div class="card"><h2>Data received and verified</h2><section id="verification-portraits" hidden><h3>Disclosed portraits</h3><div id="portrait-images"></div><p id="portrait-message" role="status"></p></section><pre id="verified-data">Waiting for a valid presentation.</pre></div>
 <script src="{{ url_for('static', filename='js/verifier-portraits.js') }}?v=20261213"></script>
 <div class="card"><details open><summary>Complete polling response</summary><pre id="polling-response">Waiting for the first response.</pre></details><p><a href="{{ url_for('.index') }}">New test</a></p></div>
-<script>{% if auto_open_wallet %}window.location.href = document.getElementById("wallet-deep-link").href;{% endif %}const statusUrl={{ status_url|tojson }};const portraitsUrl={{ portraits_url|tojson }};let stopped=false;async function poll(){if(stopped)return;try{const response=await fetch(statusUrl,{headers:{Accept:"application/json"}});const payload=await response.json();document.getElementById("polling-response").textContent=JSON.stringify(payload,null,2);const status=payload.status||"pending";const statusEl=document.getElementById("status");if(["response_received","completed","failed"].includes(status)){document.getElementById("qr-card").hidden=true}if(payload.continuation_status==="pending"){statusEl.textContent="Waiting for Wallet browser return";document.getElementById("message").textContent="Return in the original browser to confirm this presentation."}else if(payload.continuation_status==="expired"){stopped=true;statusEl.textContent="Wallet return expired"}else if(status==="completed"){stopped=true;statusEl.className="status success";statusEl.textContent="✓ Presentation verified";const warnings=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.flatMap(item=>(item.verification?.warnings||[]).map(w=>query+": "+w.message)));if(warnings.length){statusEl.className="status warning";statusEl.textContent="Presentation accepted with warning";document.getElementById("message").textContent=warnings.join("; ")}else{document.getElementById("message").textContent="All protocol and credential checks succeeded.";}document.getElementById("verified-data").textContent=JSON.stringify({credentials:payload.credentials,verification:payload.verification},null,2);showVerificationPortraits(portraitsUrl);const mdocs=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.map(item=>({query,format:item.format,vct:item.vct,doctype:item.doctype,issuer:item.issuer,verification:item.verification,sd_jwt:item.sd_jwt,mdoc:item.mdoc})));document.getElementById("mdoc-details").textContent=mdocs.length?JSON.stringify(mdocs,null,2):"No credential diagnostics in this presentation."}else if(status==="failed"||status==="expired"){stopped=true;statusEl.className="status failure";statusEl.textContent="✗ "+status;document.getElementById("message").textContent=(payload.error&&payload.error.description)||payload.error_description||"Presentation failed."}else{statusEl.textContent=status}}catch(error){document.getElementById("message").textContent="Status check failed: "+error}if(!stopped)setTimeout(poll,1500)}poll();</script></body></html>
+<script>{% if auto_open_wallet %}window.location.href = document.getElementById("wallet-deep-link").href;{% endif %}const statusUrl={{ status_url|tojson }};const portraitsUrl={{ portraits_url|tojson }};let stopped=false;async function poll(){if(stopped)return;try{const response=await fetch(statusUrl,{headers:{Accept:"application/json"}});const payload=await response.json();document.getElementById("polling-response").textContent=JSON.stringify(payload,null,2);const status=payload.status||"pending";const statusEl=document.getElementById("status");if(["response_received","completed","failed"].includes(status)){document.getElementById("qr-card").hidden=true}if(payload.continuation_status==="pending"){statusEl.textContent="Waiting for Wallet browser return";document.getElementById("message").textContent="Return in the original browser to confirm this presentation."}else if(payload.continuation_status==="expired"){stopped=true;statusEl.textContent="Wallet return expired"}else if(status==="completed"){stopped=true;
+{% if statement %}
+if (!response.ok || typeof showStatement !== "function" || !showStatement(payload, {{ presentation_id|tojson }})) {
+  statusEl.className = "status failure";
+  statusEl.textContent = "Declaration not accepted";
+  document.getElementById("message").textContent =
+    "The response does not meet the statement, holder binding or trust requirements. See the complete polling response.";
+  return;
+}
+{% endif %}
+statusEl.className="status success";statusEl.textContent="✓ Presentation verified";const warnings=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.flatMap(item=>(item.verification?.warnings||[]).map(w=>query+": "+w.message)));if(warnings.length){statusEl.className="status warning";statusEl.textContent="Presentation accepted with warning";document.getElementById("message").textContent=warnings.join("; ")}else{document.getElementById("message").textContent="All protocol and credential checks succeeded.";}document.getElementById("verified-data").textContent=JSON.stringify({credentials:payload.credentials,verification:payload.verification},null,2);showVerificationPortraits(portraitsUrl);const mdocs=Object.entries(payload.credentials||{}).flatMap(([query,items])=>items.map(item=>({query,format:item.format,vct:item.vct,doctype:item.doctype,issuer:item.issuer,verification:item.verification,sd_jwt:item.sd_jwt,mdoc:item.mdoc})));document.getElementById("mdoc-details").textContent=mdocs.length?JSON.stringify(mdocs,null,2):"No credential diagnostics in this presentation."}else if(status==="failed"||status==="expired"){stopped=true;statusEl.className="status failure";statusEl.textContent="✗ "+status;document.getElementById("message").textContent=(payload.error&&payload.error.description)||payload.error_description||"Presentation failed."}else{statusEl.textContent=status}}catch(error){document.getElementById("message").textContent="Status check failed: "+error}if(!stopped)setTimeout(poll,1500)}poll();</script></body></html>
 """
 
 
@@ -516,6 +546,7 @@ def create_verifier_blueprint(
         return render_template_string(
             PRESENTATION_HTML,
             use_case=use_case,
+            statement=use_case["presentation_configuration_id"] == STATEMENT_CONFIGURATION,
             presentation_id=presentation_id,
             qr_code_content=qr_content,
             qr_image=None if smartphone else qr_data_uri(qr_content),
@@ -580,7 +611,15 @@ def create_verifier_blueprint(
             session["presentation_returns"] = pending
         body = response_json_or_text(response)
         html = render_template_string(
-            '<h1>Wallet return confirmation</h1><pre>{{ result }}</pre>'
+            '<h1>Wallet return confirmation</h1>'
+            '{% if statement %}' + STATEMENT_HTML + '''
+            <p id="statement-error" hidden>Declaration not accepted. See the Hub response below.</p>
+            <script>
+              if (typeof showStatement !== "function" || !showStatement({{ statement|tojson }}, {{ presentation_id|tojson }})) {
+                document.getElementById("statement-error").hidden = false;
+              }
+            </script>{% endif %}'''
+            '<pre>{{ result }}</pre>'
             '{% for portrait in portraits %}<figure><img src="{{ portrait.src }}" '
             'alt="Verified disclosed portrait" style="max-width:240px;max-height:320px" '
             'width="{{ portrait.width }}" height="{{ portrait.height }}">'
@@ -590,6 +629,11 @@ def create_verifier_blueprint(
             '{% if portrait.converted %} · Browser preview converted to PNG.{% endif %}'
             '</figcaption></figure>{% endfor %}<a href="{{ home }}">Home</a>',
             result=pretty_json(body),
+            presentation_id=presentation_id,
+            statement=body if (
+                response.status_code == 200 and body.get("status") == "completed"
+                and body.get("presentation_configuration_id") == STATEMENT_CONFIGURATION
+            ) else None,
             portraits=verified_portraits(body) if response.status_code == 200 else [],
             home=sandbox_home_url(),
         )
