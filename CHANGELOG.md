@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 — Retire ETSI EUDI Wallet scenarios (2026-12-28)
 
 - Remove all ETSI EUDI Wallet issuance and verification scenarios, including
   deferred issuance. Retired links return 404. Stale forms cannot start

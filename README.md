@@ -1,6 +1,12 @@
 # OpenID4VC Sandbox
 
-Independent component version: **0.1.4** (21 December 2026).
+Version **0.1.5** (28 December 2026).
+
+The Issuer and Verifier menus now offer CORE, HAIP and DIIP v5. All ETSI
+EUDI Wallet scenarios have been retired, including deferred issuance.
+The OIDC demos and Reader remain available. Existing links to the other
+profiles keep their numbers. See [the AWS release guide](deploy/AWS_0_1_5.md)
+before removing EUDI services from the Hub.
 
 Independent HTTP test client for OpenID4VC Hub and the OIDC Bridge. Includes Issuer,
 Verifier, five OIDC application demos and the browser-based proximity mdoc Reader.
