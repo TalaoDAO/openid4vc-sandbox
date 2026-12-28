@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Retire EUDI Wallet Issuer #2 and Verifier #1. Keep the other links and
-  form identifiers stable. Old links return 404 and stale forms cannot
-  create sessions. The separate OIDC demos are unchanged.
+- Remove all ETSI EUDI Wallet issuance and verification scenarios, including
+  deferred issuance. Retired links return 404. Stale forms cannot start
+  sessions. Keep other scenario numbers, form IDs and OIDC demos intact.
 
 - Move Santa Claus Assistant from Issuer HAIP #21 to Core #16. Keep the existing
   Wallet Companion Issuer, credential configuration and issuance payload.

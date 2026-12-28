@@ -202,9 +202,7 @@ def test_test_client_starts_with_issuer_menu(monkeypatch):
         r'<section class="profile-panel".*?</section>', page, flags=re.DOTALL
     ):
         numbers = re.findall(r'data-test-number="(\d+)"', panel)
-        if 'data-profile="eudi_wallet"' in panel:
-            assert numbers == ["1", "3", "4", "5", "6", "7"]
-        elif 'data-profile="diip_v5"' in panel:
+        if 'data-profile="diip_v5"' in panel:
             assert numbers == ["3"]  # Preserve the two historical hidden route numbers.
         else:
             assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
@@ -228,7 +226,7 @@ def test_issuer_health_reports_all_multi_scenario_configuration_ids():
     ]
 
 
-def test_issuer_menu_groups_scenarios_into_four_visible_profile_tabs(monkeypatch):
+def test_issuer_menu_groups_scenarios_into_three_visible_profile_tabs(monkeypatch):
     monkeypatch.setattr(test_app, "fetch_public_json", lambda *args, **kwargs: {})
     issuers = tuple(
         {
@@ -241,7 +239,6 @@ def test_issuer_menu_groups_scenarios_into_four_visible_profile_tabs(monkeypatch
         for profile, label, slug in (
             ("core", "CORE", "core-issuer"),
             ("haip", "HAIP", "haip-issuer"),
-            ("eudi_wallet", "EUDI", "eudi-issuer"),
             ("diip_v5", "DIIP", "diip-issuer"),
         )
     )
@@ -253,20 +250,19 @@ def test_issuer_menu_groups_scenarios_into_four_visible_profile_tabs(monkeypatch
     response = client.get("/")
     page = response.get_data(as_text=True)
 
-    assert page.count('<button class="profile-tab') == 4
-    assert page.count('role="tabpanel"') == 4
+    assert page.count('<button class="profile-tab') == 3
+    assert page.count('role="tabpanel"') == 3
     assert 'id="issuer-tab-core"' in page
     assert 'id="issuer-panel-core"' in page
     assert 'id="issuer-panel-haip" role="tabpanel"' in page
     core_column = page.index('data-profile="core"')
     haip_column = page.index('data-profile="haip"')
-    eudi_column = page.index('data-profile="eudi_wallet"')
+    assert 'data-profile="eudi_wallet"' not in page
     assert 'data-profile="diip_v5"' in page
     assert core_column < page.index("core-issuer") < haip_column
-    assert haip_column < page.index("haip-issuer") < eudi_column
-    assert eudi_column < page.index("eudi-issuer")
+    assert haip_column < page.index("haip-issuer") < page.index('data-profile="diip_v5"')
     assert "diip-issuer" in page
-    assert re.findall(r'data-test-number="(\d+)"', page) == ["1", "1", "1", "1"]
+    assert re.findall(r'data-test-number="(\d+)"', page) == ["1", "1", "1"]
 
 
 def test_issuer_menu_uses_localized_credential_background_image(monkeypatch):
@@ -1153,7 +1149,7 @@ def test_issuer_configuration_requires_fixed_claims():
         raise AssertionError("An Issuer without fixed claims must be rejected")
 
 
-@pytest.mark.parametrize("profile", ["core", "haip", "eudi_wallet", "diip_v5"])
+@pytest.mark.parametrize("profile", ["core", "haip", "diip_v5"])
 def test_verify_before_issue_sandbox_profiles(profile):
     scenario = next(
         issuer for issuer in test_app.SPECIAL_ISSUER_SCENARIOS

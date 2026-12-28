@@ -87,32 +87,6 @@ USE_CASES = (
         "verifier": "haip-verifier-2",
         "presentation_configuration_id": "document-signature",
     },
-    # EUDI #1 retired. Keep the published URLs of subsequent scenarios.
-    # Verifier ETSI (EUDI Wallet) #2 — Verifier 2, single presentation.
-    {
-        "test_number": 2,
-        "name": "Verifier 2 · EUDI PID mdoc",
-        "profile": "eudi_wallet",
-        "description": "Present an EUDI PID mdoc to Verifier 2 using its unique presentation.",
-        "verifier": "verifier-2",
-        "presentation_configuration_id": "eudi-pid-mdoc",
-    },
-    # Verifier ETSI (EUDI Wallet) #3 — Verifier 3, single presentation.
-    {
-        "name": "Verifier 3 · EUDI PID mdoc",
-        "profile": "eudi_wallet",
-        "description": "Present an EUDI PID mdoc to Verifier 3 using its unique presentation.",
-        "verifier": "verifier-3",
-        "presentation_configuration_id": "eudi-pid-mdoc",
-    },
-    # Verifier ETSI (EUDI Wallet) #4 — Verifier 4 for IdP, single presentation.
-    {
-        "name": "Verifier 4 for IdP · EUDI PID mdoc",
-        "profile": "eudi_wallet",
-        "description": "Present an EUDI PID mdoc to the IdP Verifier using its unique presentation.",
-        "verifier": "verifier-4",
-        "presentation_configuration_id": "eudi-pid-mdoc",
-    },
     # Verifier CORE #3
     {
         "name": "Age verification",
@@ -183,7 +157,6 @@ USE_CASES = (
 VERIFIER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),
     ("haip", "EUDIW light (HAIP)"),
-    ("eudi_wallet", "ETSI (EUDI Wallet)"),
     ("diip_v5", "DIIP v5"),
 )
 VERIFIER_PROFILES = frozenset(profile for profile, _label in VERIFIER_PROFILE_COLUMNS)
@@ -219,8 +192,8 @@ def _validated_use_cases(values) -> tuple[dict[str, str | int], ...]:
         if raw.get("disabled_reason"):
             item["disabled_reason"] = str(raw["disabled_reason"]).strip()
         item["test_number"] = scenario_number(numbers, item["profile"], raw)
-        # Cached forms for the retired EUDI presentation submitted ID 5.
-        item["id"] = str(position - 1 if position <= 5 else position)
+        # Reserve IDs 5–8 so stale EUDI forms cannot start a different presentation.
+        item["id"] = str(position - 1 if position <= 5 else position + 3)
         normalized.append(item)
     return tuple(normalized)
 

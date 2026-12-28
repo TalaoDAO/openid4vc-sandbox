@@ -25,21 +25,18 @@ def test_verifier_test_client_starts_with_use_case_menu():
     assert b"Select a presentation use case" in response.data
     assert b"Proof of residence" in response.data
     assert b"European PID" in response.data
-    assert b"EUDI PID mdoc" in response.data
-    assert b"eudi-pid-mdoc" in response.data
+    assert b"EUDI PID mdoc" not in response.data
+    assert b"eudi-pid-mdoc" not in response.data
     assert b"Generate QR Code" in response.data
-    assert response.data.count(b'<button class="profile-tab') == 4
-    assert response.data.count(b'role="tabpanel"') == 4
+    assert response.data.count(b'<button class="profile-tab') == 3
+    assert response.data.count(b'role="tabpanel"') == 3
     assert response.data.count(b"No Verifier configured yet.") == 0
     page = response.get_data(as_text=True)
     for panel in re.findall(
         r'<section class="profile-panel".*?</section>', page, flags=re.DOTALL
     ):
         numbers = re.findall(r'data-test-number="(\d+)"', panel)
-        if 'data-profile="eudi_wallet"' in panel:
-            assert numbers == ["2", "3", "4"]
-        else:
-            assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
+        assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
 
 
 def test_verifier_menu_displays_an_error_once_and_removes_it_from_the_url():
@@ -114,7 +111,7 @@ def test_eu_pid_mdoc_remains_without_france_identite(profile, eu_number):
     assert b'eu-pid-mdoc' in response.data
 
 
-def test_verifier_menu_groups_use_cases_into_four_visible_profile_tabs():
+def test_verifier_menu_groups_use_cases_into_three_visible_profile_tabs():
     use_cases = (
         {
             "name": "CORE presentation",
@@ -129,12 +126,6 @@ def test_verifier_menu_groups_use_cases_into_four_visible_profile_tabs():
             "presentation_configuration_id": "haip-pid",
         },
         {
-            "name": "EUDI presentation",
-            "profile": "eudi_wallet",
-            "verifier": "eudi-verifier",
-            "presentation_configuration_id": "eudi-pid",
-        },
-        {
             "name": "DIIP presentation",
             "profile": "diip_v5",
             "verifier": "diip-verifier",
@@ -146,20 +137,19 @@ def test_verifier_menu_groups_use_cases_into_four_visible_profile_tabs():
     ).test_client().get("/")
     page = response.get_data(as_text=True)
 
-    assert page.count('<button class="profile-tab') == 4
-    assert page.count('role="tabpanel"') == 4
+    assert page.count('<button class="profile-tab') == 3
+    assert page.count('role="tabpanel"') == 3
     assert 'id="verifier-tab-core"' in page
     assert 'id="verifier-panel-core"' in page
     assert 'id="verifier-panel-haip" role="tabpanel"' in page
     core_column = page.index('data-profile="core"')
     haip_column = page.index('data-profile="haip"')
-    eudi_column = page.index('data-profile="eudi_wallet"')
+    assert 'data-profile="eudi_wallet"' not in page
     assert 'data-profile="diip_v5"' in page
     assert core_column < page.index("core-verifier") < haip_column
-    assert haip_column < page.index("haip-verifier") < eudi_column
-    assert eudi_column < page.index("eudi-verifier")
+    assert haip_column < page.index("haip-verifier") < page.index('data-profile="diip_v5"')
     assert "diip-verifier" in page
-    assert re.findall(r'data-test-number="(\d+)"', page) == ["1", "1", "1", "1"]
+    assert re.findall(r'data-test-number="(\d+)"', page) == ["1", "1", "1"]
 
 
 def test_verifier_profile_defaults_to_core_and_rejects_unknown_values():
@@ -219,40 +209,6 @@ def test_selected_use_case_calls_presentation_api(monkeypatch, configuration_id)
         response.data
     )
     assert b'document.getElementById("qr-card").hidden=true' in response.data
-
-
-def test_eudi_pid_mdoc_use_case_calls_verifier_two(monkeypatch):
-    captured = {}
-
-    def fake_post(url, **kwargs):
-        captured["url"] = url
-        captured.update(kwargs)
-        return SimpleNamespace(
-            status_code=201,
-            json=lambda: {
-                "presentation_id": "presentation-eudi-pid-mdoc",
-                "qr_code_content": "openid4vp://authorize?request_uri=test",
-            },
-        )
-
-    monkeypatch.setattr(test_app.requests, "post", fake_post)
-    app = test_app.create_verifier_app(TEST_SETTINGS)
-    use_case_id = next(
-        item["id"]
-        for item in test_app.USE_CASES
-        if item["presentation_configuration_id"] == "eudi-pid-mdoc"
-    )
-
-    response = app.test_client().post("/start", data={"use_case": use_case_id})
-
-    assert response.status_code == 200
-    assert captured["url"].endswith("/api/v1/presentations")
-    assert captured["json"] == {
-        "verifier": "verifier-2",
-        "presentation_configuration_id": "eudi-pid-mdoc",
-        "expires_in": 300,
-    }
-    assert b"EUDI PID mdoc" in response.data
 
 
 def test_presentation_page_displays_decoded_authorization_request(monkeypatch):
@@ -533,29 +489,6 @@ def test_transaction_preview_supports_signed_and_unsigned_requests(signed):
     assert test_app._decoded_transaction_data_json('{"payload": {"nonce": "test"}}') is None
     malformed = test_app._decoded_transaction_data_json('{"payload": {"transaction_data": ["!!"]}}')
     assert json.loads(malformed)["error"] == "Transaction data preview unavailable"
-
-
-def test_etsi_menu_calls_remaining_verifiers_with_their_unique_presentations(monkeypatch):
-    etsi = [case for case in test_app.USE_CASES if case["profile"] == "eudi_wallet"]
-    assert [(case["verifier"], case["presentation_configuration_id"]) for case in etsi] == [
-        ("verifier-2", "eudi-pid-mdoc"),
-        ("verifier-3", "eudi-pid-mdoc"),
-        ("verifier-4", "eudi-pid-mdoc"),
-    ]
-    assert [case["id"] for case in etsi] == ["6", "7", "8"]
-    captured = []
-    def post(url, **kwargs):
-        captured.append(kwargs["json"])
-        return SimpleNamespace(status_code=201, json=lambda: {
-            "presentation_id": "eaa", "qr_code_content": "eu-eaap://?request_uri=test"})
-    monkeypatch.setattr(test_app.requests, "post", post)
-    client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
-    for case in etsi:
-        response = client.post("/start", data={"use_case": case["id"]})
-        assert response.status_code == 200
-        assert captured[-1]["verifier"] == case["verifier"]
-        assert captured[-1]["presentation_configuration_id"] == case["presentation_configuration_id"]
-    assert client.get("/eudi_wallet/5").status_code == 404
 
 
 @pytest.mark.parametrize('profile,verifier', [

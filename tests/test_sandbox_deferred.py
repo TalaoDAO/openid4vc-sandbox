@@ -7,7 +7,7 @@ import test_issuer_app as issuer_app
 from tests.test_issuer_test_app import TEST_SETTINGS
 
 
-@pytest.mark.parametrize("profile", ["core", "haip", "eudi_wallet"])
+@pytest.mark.parametrize("profile", ["core", "haip"])
 def test_deferred_scenario_starts_worker_with_pre_authorized_por(monkeypatch, profile):
     scenario = next(s for s in issuer_app.ISSUERS
                     if s["profile"] == profile and s.get("deferred_delay_seconds"))

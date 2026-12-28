@@ -224,15 +224,23 @@ def test_retired_eudi_links_and_stale_forms_do_not_contact_hub(monkeypatch):
     monkeypatch.setattr(requests, "post", reject)
     monkeypatch.setattr(test_issuer_app, "fetch_public_json", reject)
     client = sandbox.create_sandbox_app(TEST_SETTINGS).test_client()
-    for path in ("/issuer/eudi_wallet/2", "/verifier/eudi_wallet/1"):
-        assert client.get(path).status_code == 404
-    for selection in ("eudi:haip-pid:pid-auth-code", "eudi-pid-issuer"):
+    for area, count in (("issuer", 7), ("verifier", 4)):
+        for number in range(1, count + 1):
+            assert client.get(f"/{area}/eudi_wallet/{number}").status_code == 404
+    import json
+    selections = json.loads(Path(__file__).with_name("santa_previous_scenarios.json").read_text())
+    for selection in selections["eudi_wallet"]:
         assert client.post("/issuer/start", data={"issuer": selection}).status_code == 302
-    assert client.post("/verifier/start", data={"use_case": "5"}).status_code == 302
-    assert b"eudi-verifier" not in client.get("/verifier/").data
-    assert b"verifier-2" in client.get("/verifier/eudi_wallet/2").data
+    for stale_id in range(5, 9):
+        assert client.post("/verifier/start", data={"use_case": str(stale_id)}).status_code == 302
+
     urls = []
     monkeypatch.setattr(test_issuer_app, "fetch_public_json", lambda _, url: urls.append(url) or {})
-    assert b"eudi:haip-pid:pid-auth-code" not in client.get("/issuer/").data
-    assert all(url.split("/")[-1] != "eudi-pid-issuer" for url in urls)
-    assert b"eudi:eudi-por-issuer:por-qes-pre-authorized" in client.get("/issuer/eudi_wallet/3").data
+    for path in ("/", "/issuer/", "/verifier/", "/issuer/health", "/verifier/health"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert b"ETSI (EUDI Wallet)" not in response.data
+        assert b"eudi_wallet" not in response.data
+    assert all("/issuer/eudi-" not in url for url in urls)
+    assert b'eudi-verifier' not in client.get("/verifier/").data
+    assert b'name="use_case" value="9"' in client.get("/verifier/core/3").data

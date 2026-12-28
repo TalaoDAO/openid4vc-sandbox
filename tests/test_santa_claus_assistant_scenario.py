@@ -19,7 +19,7 @@ def test_previous_test_numbers_and_policies_preserved():
     for profile, selections in previous.items():
         expected = dict(enumerate(selections + ([SELECTION] if profile == "core" else []), 1))
         if profile == "eudi_wallet":
-            del expected[2]  # Retired PID authorization code scenario.
+            expected = {}  # The entire ETSI profile has been retired.
         actual = {s["test_number"]: s["selection_id"] for s in normalized if s["profile"] == profile}
         assert actual == expected
     haip = [s for s in normalized if s["profile"] == "haip"]

@@ -684,120 +684,6 @@ ISSUERS = (
         "credentials": [{"credential_configuration_id": "employee_mdoc",
                          "claims": copy.deepcopy(EMPLOYEE_MDOC_CLAIMS)}],
     },
-    # ==================== ISSUER ETSI / EUDI Wallet ====================
-    # Profil ETSI / EUDI Wallet | Test #1 | /issuer/eudi_wallet/1
-    {
-        "name": "PoR SD-JWT · Pre-Authorized Code",
-        "slug": "eudi-por-issuer",
-        "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
-        "profile": "eudi_wallet",
-        "initiation_mode": "issuer_initiated",
-        "selection_id": "eudi:eudi-por-issuer:pre-authorized",
-        "description": "EUDI Wallet · Proof of Residence · Pre-Authorized Code",
-        "credentials": [
-            {
-                "credential_configuration_id": "proof_of_residence_sd_jwt_v2",
-                "claims": copy.deepcopy(PROOF_OF_RESIDENCE_CLAIMS),
-            }
-        ],
-    },
-    # EUDI #2 retired. Keep the published URLs of subsequent scenarios.
-    # Profil ETSI / EUDI Wallet | Test #3 | /issuer/eudi_wallet/3
-    {
-        "test_number": 3,
-        "name": "PoR + QES Attestation SD-JWT · Pre-Authorized Code",
-        "slug": "eudi-por-issuer",
-        "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
-        "profile": "eudi_wallet",
-        "initiation_mode": "issuer_initiated",
-        "selection_id": "eudi:eudi-por-issuer:por-qes-pre-authorized",
-        "description": "EUDI Wallet · PoR + QES Attestation · Pre-Authorized Code",
-        "credentials": [
-            {
-                "credential_configuration_id": "proof_of_residence_sd_jwt_v2",
-                "claims": copy.deepcopy(PROOF_OF_RESIDENCE_CLAIMS),
-            },
-            {
-                "credential_configuration_id": "qtsp_service_user_sd_jwt",
-                "claims": copy.deepcopy(QES),
-            },
-        ],
-    },
-    # Profil ETSI / EUDI Wallet | Test #4 | /issuer/eudi_wallet/4
-    {
-        "name": "PID · Credential Offer batch 10 with attestation as proof ",
-        "slug": "eudi-pid-issuer-mdoc",
-        "grant_type": "authorization_code",
-        "profile": "eudi_wallet",
-        "initiation_mode": "issuer_initiated",
-        "api_initiation_mode": "issuer_initiated",
-        "authorization": {"mode": "test_consent"},
-        "selection_id": "eudi:haip-pid-issuer-mdoc:offer",
-        "description": "Both-enabled Issuer · Authorization Code · Credential Offer",
-        "credentials": [
-            {
-                "credential_configuration_id": "eu.europa.ec.eudi.pid_mdoc",
-                "claims": {
-                    "portrait": GR_PID["portrait"],
-                    "family_name": "Doe",
-                    "given_name": "Jane",
-                    "birthdate": "1990-01-01",
-                    "place_of_birth": {
-                        "country": "FR",
-                        "region": "Ile-de-France",
-                        "locality": "Paris",
-                    },
-                    "nationalities": ["FR"],
-                    "date_of_expiry": "2035-01-01",
-                    "issuing_authority": "France Identite Playground",
-                    "issuing_country": "FR",
-                    "sex": 2,
-                    "email": "jane.doe@example.com",
-                    "phone_number": "+33102030405",
-                    "document_number": "PID-TEST-0001",
-                    "issuing_jurisdiction": "FR",
-                    "date_of_issuance": "2026-08-24",
-                    "address_country": "FR",
-                    "address_region": "Ile-de-France",
-                    "address_locality": "Paris",
-                    "address_postal_code": "75002",
-                    "address_street_address": "10 rue de la Paix",
-                },
-            }
-        ],
-    },
-    # Profil ETSI / EUDI Wallet | Test #5 | /issuer/eudi_wallet/5
-    {
-        "name": "Driving Licence mdoc · Pre-Authorized Code",
-        "slug": "eudi-mdl-issuer",
-        "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
-        "profile": "eudi_wallet",
-        "initiation_mode": "issuer_initiated",
-        "selection_id": "eudi:haip-mdl-issuer:pre-authorized",
-        "description": "EUDI Wallet pre authorized code, ISO mDL, portrait and driving privileges",
-        "credentials": [
-            {
-                "credential_configuration_id": "mdl",
-                "claims": copy.deepcopy(DRIVING_LICENCE_CLAIMS),
-            }
-        ],
-    },
-    # Profil ETSI / EUDI Wallet | Test #6 | /issuer/eudi_wallet/6
-    {
-        "name": "Proof of Age mdoc · Pre-Authorized Code",
-        "slug": "eudi-age-verification-issuer",
-        "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
-        "profile": "eudi_wallet",
-        "initiation_mode": "issuer_initiated",
-        "selection_id": "eudi:haip-age-verification-issuer:pre-authorized",
-        "description": "EUDI Wallet pre authorized code, mdoc, age_over_18=true",
-        "credentials": [
-            {
-                "credential_configuration_id": "eu.europa.ec.av.1",
-                "claims": {"age_over_18": True},
-            }
-        ],
-    },
     # ==================== ISSUER DIIP V5 (masqué dans le menu) ====================
     # Profil DIIP V5 (masqué dans le menu) | Test #1 | /issuer/diip_v5/1
     {
@@ -864,7 +750,6 @@ ISSUERS += tuple(
     for profile, slug in (
         ("core", "core-por-issuer"),
         ("haip", "haip-por-issuer"),
-        ("eudi_wallet", "eudi-por-issuer"),
     )
 )
 
@@ -1114,7 +999,6 @@ ISSUERS += ({
 ISSUER_PROFILE_COLUMNS = (
     ("core", "Default (CORE)"),
     ("haip", "EUDIW light (HAIP)"),
-    ("eudi_wallet", "ETSI (EUDI Wallet)"),
     ("diip_v5", "DIIP v5"),
 )
 ISSUER_PROFILES = frozenset(profile for profile, _label in ISSUER_PROFILE_COLUMNS)
