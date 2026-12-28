@@ -24,8 +24,7 @@ def test_enrollment_is_haip_ten_and_degree_remains_nine(monkeypatch):
     client = verifier_app.create_verifier_app(settings).test_client()
     page = client.get("/haip/10")
     assert page.status_code == 200 and b"enrolment" in page.data
-    index = next(i for i, c in enumerate(verifier_app.USE_CASES) if c["presentation_configuration_id"] == "bcdiploma-enrollment-sd-jwt")
-    response = client.post("/start", data={"use_case": str(index)})
+    response = client.post("/start", data={"use_case": haip[9]["id"]})
     assert response.status_code == 200
     assert captured["verifier"] == "haip-verifier-2"
     assert captured["presentation_configuration_id"] == "bcdiploma-enrollment-sd-jwt"

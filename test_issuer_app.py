@@ -57,6 +57,7 @@ from sandbox_common import (
     pretty_json,
     qr_data_uri,
     response_json_or_text,
+    scenario_number,
     well_known_url,
 )
 
@@ -700,25 +701,10 @@ ISSUERS = (
             }
         ],
     },
-    # Profil ETSI / EUDI Wallet | Test #2 | /issuer/eudi_wallet/2
-    {
-        "name": "PID SD-JWT · Authorization Code",
-        "slug": "eudi-pid-issuer",
-        "grant_type": "authorization_code",
-        "profile": "eudi_wallet",
-        "initiation_mode": "issuer_initiated",
-        "authorization": {"mode": "test_consent"},
-        "selection_id": "eudi:haip-pid:pid-auth-code",
-        "description": "authorization code with Hub test consent",
-        "credentials": [
-            {
-                "credential_configuration_id": "eu.europa.ec.eudi.pid_jwt_vc",
-                "claims": copy.deepcopy(PID_CLAIMS),
-            }
-        ],
-    },
+    # EUDI #2 retired. Keep the published URLs of subsequent scenarios.
     # Profil ETSI / EUDI Wallet | Test #3 | /issuer/eudi_wallet/3
     {
+        "test_number": 3,
         "name": "PoR + QES Attestation SD-JWT · Pre-Authorized Code",
         "slug": "eudi-por-issuer",
         "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
@@ -1153,6 +1139,7 @@ def _validated_issuers(
 
     required_fields = ("name", "slug")
     normalized = []
+    numbers = {}
     seen_selection_ids = set()
     for position, raw_issuer in enumerate(issuers, start=1):
         issuer = {
@@ -1190,6 +1177,7 @@ def _validated_issuers(
                 f"Issuer {issuer['slug']!r} has unsupported profile "
                 f"{issuer['profile']!r}; expected one of: {supported}"
             )
+        issuer["test_number"] = scenario_number(numbers, issuer["profile"], raw_issuer)
         issuer["initiation_mode"] = str(
             raw_issuer.get("initiation_mode", "issuer_initiated")
         )
@@ -1612,10 +1600,7 @@ def _issuer_columns_with_displays(
 ) -> tuple[dict[str, Any], ...]:
     metadata_by_slug: dict[str, dict[str, Any] | None] = {}
     menu_issuers = []
-    profile_numbers = {}
     for issuer in issuers:
-        profile = issuer["profile"]
-        profile_numbers[profile] = profile_numbers.get(profile, 0) + 1
         if issuer["profile"] == "ebsi_v4" or issuer["slug"] in {"diip-pid-issuer", "diip-qes-attestation"}:
             continue
         slug = issuer["slug"]
@@ -1628,7 +1613,6 @@ def _issuer_columns_with_displays(
                 metadata_by_slug[slug] = None
 
         menu_issuer = copy.deepcopy(issuer)
-        menu_issuer["test_number"] = issuer.get("test_number", profile_numbers[profile])
         for credential in menu_issuer["credentials"]:
             credential["credential_display"] = _credential_display_from_metadata(
                 metadata_by_slug[slug],
@@ -2213,12 +2197,10 @@ def create_issuer_blueprint(
 
     @blueprint.get("/<profile>/<int:test_number>")
     def test_detail(profile: str, test_number: int):
-        profile_issuers = tuple(
-            issuer for issuer in validated_issuers if issuer["profile"] == profile
-        )
-        if test_number < 1 or test_number > len(profile_issuers):
+        issuer = next((item for item in validated_issuers
+                       if item["profile"] == profile and item["test_number"] == test_number), None)
+        if issuer is None:
             abort(404)
-        issuer = dict(profile_issuers[test_number - 1], test_number=test_number)
         columns = _issuer_columns_with_displays(
             settings, (issuer,), request.accept_languages
         )

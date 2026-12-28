@@ -202,7 +202,9 @@ def test_test_client_starts_with_issuer_menu(monkeypatch):
         r'<section class="profile-panel".*?</section>', page, flags=re.DOTALL
     ):
         numbers = re.findall(r'data-test-number="(\d+)"', panel)
-        if 'data-profile="diip_v5"' in panel:
+        if 'data-profile="eudi_wallet"' in panel:
+            assert numbers == ["1", "3", "4", "5", "6", "7"]
+        elif 'data-profile="diip_v5"' in panel:
             assert numbers == ["3"]  # Preserve the two historical hidden route numbers.
         else:
             assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
@@ -1342,7 +1344,7 @@ def test_every_pid_sd_jwt_sandbox_dataset_includes_the_demo_portrait():
             if credential["credential_configuration_id"] == "eu.europa.ec.eudi.pid_jwt_vc":
                 profiles.add(case["profile"])
                 assert credential["claims"]["portrait"] == test_app.GR_PID["portrait"]
-    assert profiles == {"core", "haip", "eudi_wallet", "diip_v5"}
+    assert profiles == {"core", "haip", "diip_v5"}
 
 
 def test_diip_employee_badge_tab_and_pre_authorized_http_payload(monkeypatch):

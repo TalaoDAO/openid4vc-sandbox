@@ -17,8 +17,11 @@ def test_previous_test_numbers_and_policies_preserved():
     )
     normalized = issuer_app._validated_issuers(issuer_app.ISSUERS)
     for profile, selections in previous.items():
-        actual = [s["selection_id"] for s in normalized if s["profile"] == profile]
-        assert actual == selections + ([SELECTION] if profile == "core" else [])
+        expected = dict(enumerate(selections + ([SELECTION] if profile == "core" else []), 1))
+        if profile == "eudi_wallet":
+            del expected[2]  # Retired PID authorization code scenario.
+        actual = {s["test_number"]: s["selection_id"] for s in normalized if s["profile"] == profile}
+        assert actual == expected
     haip = [s for s in normalized if s["profile"] == "haip"]
     core = [s for s in normalized if s["profile"] == "core"]
     assert len(haip) == 20

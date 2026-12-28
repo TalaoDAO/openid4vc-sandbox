@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Retire EUDI Wallet Issuer #2 and Verifier #1. Keep the other links and
+  form identifiers stable. Old links return 404 and stale forms cannot
+  create sessions. The separate OIDC demos are unchanged.
+
 - Move Santa Claus Assistant from Issuer HAIP #21 to Core #16. Keep the existing
   Wallet Companion Issuer, credential configuration and issuance payload.
   Previous Core scenarios 1–15 and HAIP scenarios 1–20 retain their numbers.

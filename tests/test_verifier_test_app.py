@@ -36,7 +36,10 @@ def test_verifier_test_client_starts_with_use_case_menu():
         r'<section class="profile-panel".*?</section>', page, flags=re.DOTALL
     ):
         numbers = re.findall(r'data-test-number="(\d+)"', panel)
-        assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
+        if 'data-profile="eudi_wallet"' in panel:
+            assert numbers == ["2", "3", "4"]
+        else:
+            assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
 
 
 def test_verifier_menu_displays_an_error_once_and_removes_it_from_the_url():
@@ -179,8 +182,8 @@ def test_verifier_profile_defaults_to_core_and_rejects_unknown_values():
 
 @pytest.mark.parametrize("configuration_id", ["proof-of-residence", "age-verification"])
 def test_selected_use_case_calls_presentation_api(monkeypatch, configuration_id):
-    use_case = str(next(index for index, case in enumerate(test_app.USE_CASES)
-                        if case["profile"] == "core" and case["presentation_configuration_id"] == configuration_id))
+    use_case = next(case["id"] for case in test_app.USE_CASES
+                    if case["profile"] == "core" and case["presentation_configuration_id"] == configuration_id)
     captured = {}
 
     def fake_post(url, **kwargs):
@@ -218,7 +221,7 @@ def test_selected_use_case_calls_presentation_api(monkeypatch, configuration_id)
     assert b'document.getElementById("qr-card").hidden=true' in response.data
 
 
-def test_eudi_pid_mdoc_use_case_calls_the_eudi_verifier(monkeypatch):
+def test_eudi_pid_mdoc_use_case_calls_verifier_two(monkeypatch):
     captured = {}
 
     def fake_post(url, **kwargs):
@@ -245,7 +248,7 @@ def test_eudi_pid_mdoc_use_case_calls_the_eudi_verifier(monkeypatch):
     assert response.status_code == 200
     assert captured["url"].endswith("/api/v1/presentations")
     assert captured["json"] == {
-        "verifier": "eudi-verifier",
+        "verifier": "verifier-2",
         "presentation_configuration_id": "eudi-pid-mdoc",
         "expires_in": 300,
     }
@@ -532,14 +535,14 @@ def test_transaction_preview_supports_signed_and_unsigned_requests(signed):
     assert json.loads(malformed)["error"] == "Transaction data preview unavailable"
 
 
-def test_etsi_menu_calls_four_verifiers_with_their_unique_presentations(monkeypatch):
+def test_etsi_menu_calls_remaining_verifiers_with_their_unique_presentations(monkeypatch):
     etsi = [case for case in test_app.USE_CASES if case["profile"] == "eudi_wallet"]
     assert [(case["verifier"], case["presentation_configuration_id"]) for case in etsi] == [
-        ("eudi-verifier", "eudi-pid-mdoc"),
         ("verifier-2", "eudi-pid-mdoc"),
         ("verifier-3", "eudi-pid-mdoc"),
         ("verifier-4", "eudi-pid-mdoc"),
     ]
+    assert [case["id"] for case in etsi] == ["6", "7", "8"]
     captured = []
     def post(url, **kwargs):
         captured.append(kwargs["json"])

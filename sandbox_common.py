@@ -22,6 +22,16 @@ DEFAULT_HUB_API_BASE_URLS = {
 }
 
 
+def scenario_number(previous: dict[str, int], profile: str, raw: Mapping) -> int:
+    """Allow gaps for retired URLs without assigning a number twice."""
+    last = previous.get(profile, 0)
+    number = raw.get("test_number", last + 1)
+    if type(number) is not int or number <= last:
+        raise RuntimeError(f"Invalid or duplicate test number for {profile}")
+    previous[profile] = number
+    return number
+
+
 def load_sandbox_api_keys(path: Path = SANDBOX_SECRETS_PATH) -> dict[str, str]:
     """Load sandbox API keys without exposing them to browser-side code."""
 

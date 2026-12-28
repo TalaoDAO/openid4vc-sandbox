@@ -144,13 +144,8 @@ def test_haip_wallet_callback_requires_original_browser_session(monkeypatch):
     )
     application = sandbox.create_sandbox_app(TEST_SETTINGS)
     client = application.test_client()
-    haip_id = str(
-        next(
-            i
-            for i, case in enumerate(test_verifier_app.USE_CASES)
-            if case["profile"] == "haip"
-        )
-    )
+    haip_id = next(case["id"] for case in test_verifier_app.USE_CASES
+                   if case["profile"] == "haip")
     assert (
         client.post(
             "/verifier/start",
@@ -218,3 +213,26 @@ def test_number_links_reject_unknown_profiles_and_numbers():
     for area in ("issuer", "verifier"):
         for suffix in ("unknown/1", "core/0", "core/999", "core/-1", "core/abc"):
             assert client.get(f"/{area}/{suffix}").status_code == 404
+
+
+def test_retired_eudi_links_and_stale_forms_do_not_contact_hub(monkeypatch):
+    import test_issuer_app
+
+    def reject(*args, **kwargs):
+        raise AssertionError("Retired scenarios cannot contact the Hub")
+
+    monkeypatch.setattr(requests, "post", reject)
+    monkeypatch.setattr(test_issuer_app, "fetch_public_json", reject)
+    client = sandbox.create_sandbox_app(TEST_SETTINGS).test_client()
+    for path in ("/issuer/eudi_wallet/2", "/verifier/eudi_wallet/1"):
+        assert client.get(path).status_code == 404
+    for selection in ("eudi:haip-pid:pid-auth-code", "eudi-pid-issuer"):
+        assert client.post("/issuer/start", data={"issuer": selection}).status_code == 302
+    assert client.post("/verifier/start", data={"use_case": "5"}).status_code == 302
+    assert b"eudi-verifier" not in client.get("/verifier/").data
+    assert b"verifier-2" in client.get("/verifier/eudi_wallet/2").data
+    urls = []
+    monkeypatch.setattr(test_issuer_app, "fetch_public_json", lambda _, url: urls.append(url) or {})
+    assert b"eudi:haip-pid:pid-auth-code" not in client.get("/issuer/").data
+    assert all(url.split("/")[-1] != "eudi-pid-issuer" for url in urls)
+    assert b"eudi:eudi-por-issuer:por-qes-pre-authorized" in client.get("/issuer/eudi_wallet/3").data

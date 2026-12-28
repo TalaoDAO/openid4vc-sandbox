@@ -41,6 +41,7 @@ from sandbox_common import (
     pretty_json,
     qr_data_uri,
     response_json_or_text,
+    scenario_number,
 )
 
 # Numéros du menu : ils repartent à #1 pour chaque profil.
@@ -86,16 +87,10 @@ USE_CASES = (
         "verifier": "haip-verifier-2",
         "presentation_configuration_id": "document-signature",
     },
-    # Verifier ETSI (EUDI Wallet) #1 — Verifier 1, single presentation.
-    {
-        "name": "Verifier 1 · EUDI PID mdoc",
-        "profile": "eudi_wallet",
-        "description": "Present an EUDI PID mdoc to Verifier 1 using its unique presentation.",
-        "verifier": "eudi-verifier",
-        "presentation_configuration_id": "eudi-pid-mdoc",
-    },
+    # EUDI #1 retired. Keep the published URLs of subsequent scenarios.
     # Verifier ETSI (EUDI Wallet) #2 — Verifier 2, single presentation.
     {
+        "test_number": 2,
         "name": "Verifier 2 · EUDI PID mdoc",
         "profile": "eudi_wallet",
         "description": "Present an EUDI PID mdoc to Verifier 2 using its unique presentation.",
@@ -195,11 +190,12 @@ VERIFIER_PROFILES = frozenset(profile for profile, _label in VERIFIER_PROFILE_CO
 MAX_VERIFIER_USE_CASES = 23
 
 
-def _validated_use_cases(values) -> tuple[dict[str, str], ...]:
+def _validated_use_cases(values) -> tuple[dict[str, str | int], ...]:
     if not values or len(values) > MAX_VERIFIER_USE_CASES:
         raise RuntimeError("Configure between one and twenty-three Verifier use cases")
     required = ("name", "verifier", "presentation_configuration_id")
     normalized = []
+    numbers = {}
     seen = set()
     for position, raw in enumerate(values, 1):
         item = {name: str(raw.get(name, "")).strip() for name in required}
@@ -222,7 +218,9 @@ def _validated_use_cases(values) -> tuple[dict[str, str], ...]:
         item["description"] = str(raw.get("description", "")).strip()
         if raw.get("disabled_reason"):
             item["disabled_reason"] = str(raw["disabled_reason"]).strip()
-        item["id"] = str(position - 1)
+        item["test_number"] = scenario_number(numbers, item["profile"], raw)
+        # Cached forms for the retired EUDI presentation submitted ID 5.
+        item["id"] = str(position - 1 if position <= 5 else position)
         normalized.append(item)
     return tuple(normalized)
 
@@ -396,7 +394,7 @@ def verified_portraits(result):
 
 def create_verifier_blueprint(
     settings: SandboxSettings,
-    use_cases: tuple[dict[str, str], ...] = USE_CASES,
+    use_cases: tuple[dict[str, str | int], ...] = USE_CASES,
     *,
     sandbox_home_endpoint: str | None = None,
 ) -> Blueprint:
@@ -453,9 +451,12 @@ def create_verifier_blueprint(
             (column for column in verifier_columns if column["profile"] == profile),
             None,
         )
-        if column is None or test_number < 1 or test_number > len(column["use_cases"]):
+        if column is None:
             abort(404)
-        use_case = dict(column["use_cases"][test_number - 1], test_number=test_number)
+        use_case = next((item for item in column["use_cases"]
+                         if item["test_number"] == test_number), None)
+        if use_case is None:
+            abort(404)
         return render_template_string(
             MENU_HTML,
             target=settings.target,
@@ -707,7 +708,7 @@ def _load_authorization_request_json(
 
 def create_verifier_app(
     settings: SandboxSettings | None = None,
-    use_cases: tuple[dict[str, str], ...] = USE_CASES,
+    use_cases: tuple[dict[str, str | int], ...] = USE_CASES,
 ) -> Flask:
     settings = settings or SandboxSettings.from_environment()
     application = Flask(__name__, static_folder="sandbox_data/static")
