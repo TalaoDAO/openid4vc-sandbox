@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 — Retire Verifier HAIP #11 (2026-12-31)
+
+- Remove the declaration verification scenario and its display. Reserve its URL and form ID 21. Keep Issuer CORE #17, Verifier HAIP #12 and both ISO tests unchanged.
+
 ## 0.1.9 — ISO mdoc and automatic choice (2026-12-29)
 
 - Add ISO Annex C and dual signed PID requests. Keep HAIP #12 unchanged.

@@ -36,7 +36,8 @@ def test_verifier_test_client_starts_with_use_case_menu():
         r'<section class="profile-panel".*?</section>', page, flags=re.DOTALL
     ):
         numbers = re.findall(r'data-test-number="(\d+)"', panel)
-        assert numbers == [str(number) for number in range(1, len(numbers) + 1)]
+        expected = [*range(1, 11), 12] if 'data-profile="haip"' in panel else range(1, len(numbers) + 1)
+        assert numbers == [str(number) for number in expected]
 
 
 def test_verifier_menu_displays_an_error_once_and_removes_it_from_the_url():

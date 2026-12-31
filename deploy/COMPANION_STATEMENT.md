@@ -1,3 +1,5 @@
+> Historical release notes. Sandbox 0.1.10 retires Verifier HAIP #11. Only the CORE #17 issuance scenario remains active.
+
 # Wallet Companion — Declaration on Honour
 
 The two scenarios use the same private Sandbox Application API key for the

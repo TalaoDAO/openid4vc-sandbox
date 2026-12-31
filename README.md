@@ -1,6 +1,6 @@
 # OpenID4VC Sandbox
 
-Version **0.1.9** (29 December 2026).
+Version **0.1.10** (31 December 2026).
 
 ## PID mdoc with the Digital Credentials API
 
@@ -91,13 +91,8 @@ declaration kind. This release adds no Verifier.
 
 - [Issuer CORE #17](https://sandbox.openid4vc-hub.com/issuer/core/17) uses a fictitious
   identity and declaration, the current UTC date and no transaction code.
-- [Verifier HAIP #11](https://sandbox.openid4vc-hub.com/verifier/haip/11) requests the
-  signed type `statement` under the generic VCT. The title is display text.
-  Verification authenticates the credential without proving the declared facts.
-
-See [the scenario guide](deploy/COMPANION_STATEMENT.md) for the existing Hub
-configurations, the eight displayed fields and required Sandbox permissions.
-These two earlier permissions are separate from the eight 0.1.7 grants.
+Verifier HAIP #11 was retired in 0.1.10. Its URL and form ID remain reserved.
+Issuer CORE #17 and the PID mdoc test at HAIP #12 remain available.
 
 ## BCdiploma enrolment issuance
 

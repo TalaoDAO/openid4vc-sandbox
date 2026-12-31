@@ -7,7 +7,7 @@ from sandbox_common import SandboxSettings
 
 def test_enrollment_is_haip_ten_and_degree_remains_nine(monkeypatch):
     haip = [c for c in verifier_app.USE_CASES if c["profile"] == "haip"]
-    assert len(haip) == 12
+    assert [case["test_number"] for case in haip] == [*range(1, 11), 12]
     assert haip[8]["presentation_configuration_id"] == "bcdiploma-degree-sd-jwt"
     assert haip[9]["presentation_configuration_id"] == "bcdiploma-enrollment-sd-jwt"
     assert haip[9]["verifier"] == "haip-verifier-2"

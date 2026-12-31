@@ -6,23 +6,13 @@ from sandbox_common import SandboxSettings, api_headers, hub_url
 
 
 def check(settings):
-    # Hub 1.10.126 checks resource permissions before either validation error.
-    # An empty batch is rejected before admission, an invalid TTL before reservation.
+    # An empty batch checks Issuer access without creating an offer.
     probes = (
         (
             "Issuer 63",
             "issuances",
             {"issuer": "wallet-companion-declaration", "credentials": []},
             "credentials must be a non-empty array",
-        ),
-        (
-            "Verifier 15",
-            "presentations",
-            {
-                "verifier": "haip-verifier-3",
-                "presentation_configuration_id": "wallet-companion-personal-statement",
-            },
-            "invalid_expires_in",
         ),
     )
     ok = True

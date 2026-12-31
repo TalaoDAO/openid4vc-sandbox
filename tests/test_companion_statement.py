@@ -2,7 +2,6 @@
 
 from datetime import datetime, timezone
 from types import SimpleNamespace
-from urllib.parse import urlsplit
 
 import pytest
 
@@ -70,9 +69,6 @@ def test_statement_links_and_localized_hub_card(client, monkeypatch):
     ):
         assert value in page.text
     assert "Transaction code:" not in page.text
-    page = client.get("/verifier/haip/11")
-    assert page.status_code == 200 and NAME in page.text and PRESENTATION in page.text
-    assert "cannot establish whether" in page.text
     assert SETTINGS.api_key not in page.text
 
 
@@ -137,121 +133,34 @@ def test_statement_issue_utc_date_recomputed_and_fixed_claims(client, monkeypatc
         }
 
 
-@pytest.mark.parametrize("confirm", [False, True])
-def test_statement_uses_hub_dcql_and_browser_bound_results(
-    client, monkeypatch, confirm
-):
-    choice = next(
-        c
-        for c in verifier.USE_CASES
-        if c["presentation_configuration_id"] == PRESENTATION
+def test_retired_haip_11_never_contacts_hub_or_reuses_form_id(client, monkeypatch):
+    monkeypatch.setattr(
+        verifier.requests, "post", lambda *a, **k: pytest.fail("Unexpected session")
     )
-    assert (choice["profile"], choice["test_number"]) == ("haip", 11)
-    created = {}
-    body = {
-        "presentation_id": "demo",
-        "status": "completed",
-        "presentation_configuration_id": PRESENTATION,
-        "verifier": "haip-verifier-3",
-        "credentials": {
-            "attestation": [
-                {
-                    "claims": {
-                        "author": {"given_name": "Alex", "family_name": "Example"},
-                        "declaration": "<script>bad()</script>",
-                    }
-                }
-            ]
-        },
-    }
-
-    def post(url, **kwargs):
-        assert kwargs["headers"]["X-API-Key"] == SETTINGS.api_key
-        if url.endswith("/demo/confirm"):
-            assert kwargs["json"] == {"response_code": "ok"}
-            return response(200, {**body, "continuation_status": "confirmed"})
-        assert url == "https://hub.example/api/v1/presentations"
-        created.update(kwargs["json"])
-        return response(
-            201,
-            {
-                "presentation_id": "demo",
-                "qr_code_content": "openid4vp://?client_id=test",
-            },
-        )
-
-    def get(url, **kwargs):
-        assert url == "https://hub.example/api/v1/presentations/demo"
-        assert kwargs["headers"]["X-API-Key"] == SETTINGS.api_key
-        return response(200, body)
-
-    monkeypatch.setattr(verifier.requests, "post", post)
-    monkeypatch.setattr(verifier.requests, "get", get)
-    page = client.post(
-        "/verifier/start",
-        data={
-            "use_case": choice["id"],
-            "verifier": "other",
-            "dcql_query": "ignored",
-            "application_redirect": str(int(confirm)),
-        },
-    )
-    assert page.status_code == 200 and SETTINGS.api_key not in page.text
-    assert (
-        "companion-statement.js" in page.text
-        and "Complete polling response" in page.text
-    )
-    assert "Authorization Request (JSON)" in page.text and "mdoc-details" in page.text
-    assert client.get("/static/js/companion-statement.js").status_code == 200
-    if confirm:
-        path = urlsplit(created.pop("redirect_uri")).path + "?response_code=ok"
-        callback = client.get(path)
-        assert callback.status_code == 200 and "companion-statement.js" in callback.text
-        assert "<script>bad()" not in callback.text and "Alex" in callback.text
-        assert client.get(path).status_code == 400
-    assert created == {
-        "verifier": "haip-verifier-3",
-        "presentation_configuration_id": PRESENTATION,
-        "expires_in": 300,
-    }
-    assert (
-        client.application.test_client().get("/verifier/status/demo").status_code == 403
-    )
-    result = client.get("/verifier/status/demo")
-    assert result.get_json() == body and result.headers["Cache-Control"] == "no-store"
+    menu = client.get("/verifier/").text
+    assert PRESENTATION not in menu and "haip-verifier-3" not in menu
+    assert "/verifier/haip/11" not in menu
+    assert client.get("/verifier/haip/11").status_code == 404
+    assert client.post("/verifier/start", data={"use_case": "21"}).status_code == 302
+    for route, form_id in [("haip/10", 20), ("haip/12", 22), ("iso/1", 23), ("iso/2", 24)]:
+        page = client.get("/verifier/" + route)
+        assert page.status_code == 200
+        assert f'name="use_case" value="{form_id}"' in page.text
 
 
-@pytest.mark.parametrize("denied", [None, "issuances", "presentations"])
-def test_access_check_never_submits_a_valid_session(monkeypatch, denied):
+@pytest.mark.parametrize("denied", [False, True])
+def test_access_check_is_issuer_only(monkeypatch, denied):
     calls = []
 
     def post(self, url, **kwargs):
-        route = url.rsplit("/", 1)[1]
-        calls.append(route)
-        assert (
-            not kwargs["allow_redirects"]
-            and kwargs["headers"]["X-API-Key"] == SETTINGS.api_key
-        )
-        if route == "issuances":
-            assert kwargs["json"] == {
-                "issuer": ISSUER,
-                "credentials": [],
-                "expires_in": -1,
-            }
-            error = "credentials must be a non-empty array"
-        else:
-            assert kwargs["json"] == {
-                "verifier": "haip-verifier-3",
-                "presentation_configuration_id": PRESENTATION,
-                "expires_in": -1,
-            }
-            error = "invalid_expires_in"
-        return (
-            response(403, {"error": "forbidden"})
-            if route == denied
-            else response(400, {"error": error})
-        )
+        calls.append(url)
+        assert not kwargs["allow_redirects"]
+        assert kwargs["headers"]["X-API-Key"] == SETTINGS.api_key
+        assert kwargs["json"] == {"issuer": ISSUER, "credentials": [], "expires_in": -1}
+        if denied:
+            return response(403, {"error": "forbidden"})
+        return response(400, {"error": "credentials must be a non-empty array"})
 
     monkeypatch.setattr(issuer.requests.Session, "post", post)
-    assert check(SETTINGS) is (denied is None)
-    assert calls == ["issuances", "presentations"]
+    assert check(SETTINGS) is not denied
+    assert calls == ["https://hub.example/api/v1/issuances"]
