@@ -28,8 +28,8 @@ def test_verifier_test_client_starts_with_use_case_menu():
     assert b"EUDI PID mdoc" not in response.data
     assert b"eudi-pid-mdoc" not in response.data
     assert b"Generate QR Code" in response.data
-    assert response.data.count(b'<button class="profile-tab') == 3
-    assert response.data.count(b'role="tabpanel"') == 3
+    assert response.data.count(b'<button class="profile-tab') == 4
+    assert response.data.count(b'role="tabpanel"') == 4
     assert response.data.count(b"No Verifier configured yet.") == 0
     page = response.get_data(as_text=True)
     for panel in re.findall(
@@ -104,11 +104,11 @@ def test_haip_combined_sd_jwt_case_is_number_seven_and_uses_http_api(monkeypatch
 def test_eu_pid_mdoc_remains_without_france_identite(profile, eu_number):
     client = test_app.create_verifier_app(TEST_SETTINGS).test_client()
     menu = client.get('/').get_data(as_text=True)
-    assert 'France Identité' not in menu
-    assert 'france-identite' not in menu
+    assert menu.count('france-identite-pid-mdoc') == 3
     response = client.get(f'/{profile}/{eu_number}')
     assert response.status_code == 200
     assert b'eu-pid-mdoc' in response.data
+    assert b'france-identite' not in response.data
 
 
 def test_verifier_menu_groups_use_cases_into_three_visible_profile_tabs():

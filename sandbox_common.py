@@ -62,6 +62,13 @@ class SandboxSettings:
     secrets_path: Path = SANDBOX_SECRETS_PATH
     session_expires_in: int = 300
     request_timeout: float = 10.0
+    dc_api_origin: str = ""
+
+    @property
+    def browser_origin(self):
+        return self.dc_api_origin or (
+            "https://sandbox.openid4vc-hub.com" if self.target == "aws" else ""
+        )
 
     @classmethod
     def from_environment(
@@ -81,6 +88,7 @@ class SandboxSettings:
                 or DEFAULT_HUB_API_BASE_URLS[target]
             ).rstrip("/"),
             api_key=api_keys.get(target, ""),
+            dc_api_origin=os.environ.get("SANDBOX_DC_API_ORIGIN", "").strip(),
             secrets_path=secrets_path,
         )
 

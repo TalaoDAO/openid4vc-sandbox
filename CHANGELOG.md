@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9 — ISO mdoc and automatic choice (2026-12-29)
+
+- Add ISO Annex C and dual signed PID requests. Keep HAIP #12 unchanged.
+
+## 0.1.8 — Digital Credentials API (2026-12-29)
+
+- Add HAIP Verifier #12 for PID mdoc. Enable optional signed DC API on eligible cases. Preserve QR and Wallet links, scenario numbers and HTTP-only access.
+
 ## 0.1.7 — Wallet Companion personal declarations (2026-12-28)
 
 - Add Issuer CORE #18–25 on existing Companion Issuers 80–87. Support seven

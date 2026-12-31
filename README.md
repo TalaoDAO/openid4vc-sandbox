@@ -1,6 +1,38 @@
 # OpenID4VC Sandbox
 
-Version **0.1.7** (28 December 2026).
+Version **0.1.9** (29 December 2026).
+
+## PID mdoc with the Digital Credentials API
+
+Use **Verifier → ISO mdoc / DC API** for two signed PID scenarios with Custom APIs 1.4.1:
+- [ISO #1](/verifier/iso/1) sends an ISO 18013-7 Annex C reader request only.
+- [Auto #2](/verifier/iso/2) offers signed OpenID4VP and ISO in one browser call.
+  The selected protocol appears after the Wallet returns. One session accepts one response.
+
+Open **Verifier → HAIP #12** at `/verifier/haip/12`. Prepare the request,
+then select **Choose a Wallet** on a supported HTTPS browser. This scenario uses
+`haip-verifier-2` and `france-identite-pid-mdoc` from the Custom APIs 1.4.0
+guide. Use a test PID. HAIP #5 still tests the EU PID with structured place of birth.
+
+1. Use a Hub with Custom APIs 1.4.0 and authorize the sandbox API Client for
+   this Verifier. In the Hub's API Client details, save the exact HTTPS origin
+   under Digital Credentials API for each eligible Verifier.
+2. Set `SANDBOX_DC_API_ORIGIN` to the external page origin with no path or
+   trailing slash. The AWS default is `https://sandbox.openid4vc-hub.com`.
+   Locally, use a trusted HTTPS reverse proxy and set the origin explicitly.
+   Keep the existing Hub API key on the server. No Hub credentials belong in JS.
+3. On success check the PID group, device authentication, session transcript
+   and trust in the returned result. Repeat from desktop with a phone when
+   supported. Browser cancellation, unsupported devices and protocol errors
+   are separate outcomes. After an uncertain submission the app checks GET
+   without resubmitting. A manual QR retry creates another session.
+
+Other signed CORE and HAIP scenarios offer an optional DC API button.
+Existing QR or Wallet link submissions omit both new fields. Wallet return
+confirmation is for the classic flow only. No configuration is provisioned
+by visiting a test page.
+
+## Previous versions
 
 The Issuer and Verifier menus now offer CORE, HAIP and DIIP v5. All ETSI
 EUDI Wallet scenarios have been retired, including deferred issuance.

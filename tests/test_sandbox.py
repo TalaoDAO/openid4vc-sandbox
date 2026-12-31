@@ -204,7 +204,10 @@ def test_number_links_select_the_original_scenario_without_starting_it(monkeypat
                 test_number = re.search(r'data-test-number="(\d+)"', form)[1]
                 assert f'data-test-number="{test_number}"' in page
                 assert TEST_SETTINGS.api_key not in page
-                if area == "verifier" and "/haip/" in link:
+                if link == "/verifier/haip/12":
+                    assert 'name="invocation" value="dc_api"' in page
+                    assert 'name="application_redirect"' not in page
+                elif area == "verifier" and "/haip/" in link:
                     assert 'name="application_redirect" value="1">' in page
 
 
